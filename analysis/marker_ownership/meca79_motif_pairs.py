@@ -5,7 +5,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 from zipfile import ZipFile
@@ -24,7 +24,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 from analysis.marker_ownership import export_spillover_microscopy_panels as imaging
 from analysis.marker_ownership import export_four_motif_microscopy as source
 
-OUT=source.ROOT/'analysis/outputs/meca79_motif_I_II'
+OUT=output_path('meca79_motif_I_II')
 CURRENT=source.ROOT/'analysis/outputs/unidentified_motif_I_IV_examples/marker_focused/example_manifest.csv'
 CONFIG=[('I',4071751116,'cell3','cell4'),('II',15341317580,'cell2','cell3')]
 

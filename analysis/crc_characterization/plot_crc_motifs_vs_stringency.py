@@ -11,7 +11,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -67,10 +67,10 @@ def extract_motifs(artifact, labels, size):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-dir", type=Path, default=Path("/groups/assafza_group/assafza/Datasets/CRC"))
-    parser.add_argument("--artifact-3", type=Path, default=Path("/home/omriavit/research/cism_CRC.pkl"))
-    parser.add_argument("--artifact-4", type=Path, default=Path("/home/omriavit/research/cism_CRC_4.pkl"))
-    parser.add_argument("--output-dir", type=Path, default=ANALYSIS_DIR / "outputs/crc_stringency")
+    parser.add_argument("--data-dir", type=Path, default=input_path('crc'))
+    parser.add_argument("--artifact-3", type=Path, default=input_path('crc_revision', 'cism_CRC.pkl'))
+    parser.add_argument("--artifact-4", type=Path, default=input_path('crc_revision', 'cism_CRC_4.pkl'))
+    parser.add_argument("--output-dir", type=Path, default=output_path('crc_stringency'))
     parser.add_argument("--curve", choices=["step", "line"], default="step",
                         help="Connect class prevalence boundaries with lines for a smoother visual")
     args = parser.parse_args()

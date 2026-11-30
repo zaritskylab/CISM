@@ -11,7 +11,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 import base64
@@ -28,7 +28,7 @@ import matplotlib.pyplot as plt
 from analysis.marker_ownership.unidentified_neighbor_enrichment import FEATURES
 
 ROOT=_REPO_ROOT
-OUT=ROOT/'analysis/outputs/unidentified_cluster_protein_dotplot/original_notebook'
+OUT=output_path('unidentified_cluster_protein_dotplot', 'original_notebook')
 
 
 def main():

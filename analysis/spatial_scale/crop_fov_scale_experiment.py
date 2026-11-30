@@ -14,7 +14,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -64,21 +64,16 @@ from multi_class.config import (  # noqa: E402
 from multi_class.data_artifacts import COMMON_CELLS_TYPE, TISSUE_STATE_TO_STRING  # noqa: E402
 
 
-DEFAULT_RAW_CENTROIDS_CSV = Path("/groups/assafza_group/assafza/Datasets/Melanoma/mapped_cell_types.csv")
+DEFAULT_RAW_CENTROIDS_CSV = input_path('melanoma', 'mapped_cell_types.csv')
 DEFAULT_SCALE_TABLE = (
-    REPO_ROOT
-    / "melanoma_tutorials"
-    / "melanoma_tutorials"
-    / "runtime"
-    / "fov_spatial_scale_nn_np"
-    / "fov_spatial_scale_per_fov.csv"
+    output_path('melanoma_tutorials', 'fov_spatial_scale_nn_np', 'fov_spatial_scale_per_fov.csv')
 )
-DEFAULT_PATIENT_CLASS_CSV = REPO_ROOT / "melanoma_tutorials" / "pet_data" / "Melanoma" / "patient_class.csv"
+DEFAULT_PATIENT_CLASS_CSV = input_path('melanoma_graphs') / "patient_class.csv"
 DEFAULT_ORIGINAL_ARTIFACT = (
-    REPO_ROOT / "melanoma_tutorials" / "melanoma_tutorials" / "runtime" / "serialized" / "Melanoma_cism_ready.pkl"
+    output_path('melanoma_tutorials', 'serialized', 'Melanoma_cism_ready.pkl')
 )
 DEFAULT_OUTPUT_ROOT = (
-    REPO_ROOT / "melanoma_tutorials" / "melanoma_tutorials" / "runtime" / "crop_fov_scale_experiment"
+    output_path('melanoma_tutorials', 'crop_fov_scale_experiment')
 )
 DEFAULT_CROP_FRACTIONS = [0.9, 0.8, 0.7, 0.6, 0.5]
 LABELS = ["NN", "NP"]

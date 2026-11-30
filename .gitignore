@@ -23,6 +23,7 @@ ENV/
 .env
 .env.*
 *.local
+*.local.json
 
 # Build and packaging artifacts
 build/

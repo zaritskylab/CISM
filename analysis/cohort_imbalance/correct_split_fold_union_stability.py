@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import gc
@@ -33,7 +33,7 @@ from analysis.cohort_imbalance.imbalanced_bootstrap_stringency import (  # noqa:
 )
 
 
-RUNTIME = REPO_ROOT / "melanoma_tutorials" / "melanoma_tutorials" / "runtime"
+RUNTIME = output_path('melanoma_tutorials')
 ORIGINAL_ARTIFACT = RUNTIME / "serialized" / "Melanoma_cism_ready.pkl"
 SPLIT_DIR = RUNTIME / "split_fov_scale_experiment"
 OUTPUT_DIR = SPLIT_DIR / "fold_union_stringency_046_stability"

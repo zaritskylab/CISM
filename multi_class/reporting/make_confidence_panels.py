@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import output_path
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -8,7 +14,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 
-OUTPUT_DIR = Path(__file__).resolve().parents[1] / "reports" / "figures"
+OUTPUT_DIR = output_path('multiclass_reports', 'figures')
 BAR_COLOR = "#216785"
 TEXT_COLOR = "#151D2D"
 GRID_COLOR = "#D8E1EB"

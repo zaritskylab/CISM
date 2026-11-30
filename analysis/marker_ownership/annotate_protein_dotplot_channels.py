@@ -10,7 +10,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 import base64
@@ -26,7 +26,7 @@ import numpy as np
 from PIL import Image
 
 ROOT=_REPO_ROOT
-OUT=ROOT/'analysis/outputs/motif_marker_ownership/channel_highlighted_dotplot'
+OUT=output_path('motif_marker_ownership', 'channel_highlighted_dotplot')
 GREEN='#00a64a';RED='#db2729';BLUE='#315fc4'
 CELL_TYPE_LABELS={
     'DC':'DCs','b cell':'B cell','blood vessels':'Vessels','cd4 apc':'CD4 APC',
@@ -35,7 +35,7 @@ CELL_TYPE_LABELS={
     'neutrophil':'Neutrophil','nk cell':'NK cell','stroma':'Stroma',
     'treg':'CD4 Treg','unidentified':'Unidentified',
 }
-LABEL_REFERENCE=Path('/home/omriavit/.codex/attachments/1051c2a4-13fd-440a-995f-9de685a350e9/codex-clipboard-63e03a72-f083-41ac-bd7c-d87437703dc1.png')
+LABEL_REFERENCE=input_path('protein_dotplot_reference')
 
 
 def large_tick_figure(pixels,features,boxes):

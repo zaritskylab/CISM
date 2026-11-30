@@ -9,7 +9,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 import argparse
@@ -60,7 +60,7 @@ def saved_counts(notebook):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--notebook', type=Path, default=ROOT/'unidentified_post_process.ipynb')
-    parser.add_argument('--output', type=Path, default=ROOT/'analysis/outputs/unidentified_motif_20748339660')
+    parser.add_argument('--output', type=Path, default=output_path('unidentified_motif_20748339660'))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     counts = saved_counts(args.notebook)

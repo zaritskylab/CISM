@@ -5,7 +5,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 from zipfile import ZipFile
@@ -29,7 +29,7 @@ from analysis.marker_ownership import motif_marker_ownership as study
 from analysis.marker_ownership import export_spillover_microscopy_panels as imaging
 
 OUT=study.OUT
-ART=Path('/home/omriavit/.codex/attachments/8726b497-da47-40e0-ab9d-f200ff00db14/codex-clipboard-dd2cb973-e683-4658-a2d7-f2d499b294f7.png')
+ART=input_path('marker_ownership_reference')
 PREVIOUS=study.ROOT/'analysis/outputs/unidentified_motif_I_IV_examples/marker_focused/example_manifest.csv'
 COLORS={'HEV':np.array((.1,1,.1)),'DC':np.array((1,.15,.1)),'DNA':np.array((.15,.3,1))}
 STATUS_COLORS={'reference_like_profile_low_risk':'#278448','spillover_consistent':'#c43030',

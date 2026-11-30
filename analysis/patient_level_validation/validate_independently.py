@@ -4,6 +4,12 @@
 This script deliberately does not import the analysis implementation. Run from
 any directory with the same Python environment as the primary analysis.
 """
+
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import output_path, input_path
 from pathlib import Path
 from collections import Counter, defaultdict
 from itertools import combinations_with_replacement
@@ -15,11 +21,11 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = Path(__file__).resolve().parent
+BASE = output_path('patient_level_validation')
 OUT = BASE / 'validation'
-LABELS = ROOT / 'melanoma_tutorials/pet_data/Melanoma/patient_class.csv'
-GRAPH = Path('/groups/assafza_group/assafza/Omri/processed_data_23_10_2025/data/melanoma_distance_100_XX')
-RAW = Path('/groups/assafza_group/assafza/Datasets/Melanoma/mapped_cell_types.csv')
+LABELS = input_path('melanoma_graphs', 'patient_class.csv')
+GRAPH = input_path('melanoma_processed', 'data/melanoma_distance_100_XX')
+RAW = input_path('melanoma', 'mapped_cell_types.csv')
 TYPES = ['b cell','cd4 apc','cd4 t cell','treg','cd8 t cell','DC','gc','hevs','mac','memory%cd4 t cell','nk cell','neutrophil','stroma','tumor','unidentified','blood vessels']
 
 
@@ -169,7 +175,7 @@ def validate_permutation_engine():
 
 
 def main():
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True,exist_ok=True)
     classes = pd.read_csv(LABELS, header=None, names=['uid','group'])
     classes['patient_id'] = classes.uid.str.removeprefix('Melanoma').astype(int)
     labels = classes.set_index('patient_id')['group'].to_dict()

@@ -9,7 +9,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 from io import BytesIO
@@ -697,9 +697,9 @@ def write_report(cells, summary, coverage, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--data-dir', type=Path, default=Path('/groups/assafza_group/assafza/Datasets/Melanoma'))
-    parser.add_argument('--hits', type=Path, default=Path('/groups/assafza_group/assafza/Omri/melanoma_motif_instances/20748339660_hits_wide.csv'))
-    parser.add_argument('--output', type=Path, default=ROOT/'analysis/outputs/unidentified_spillover_20748339660')
+    parser.add_argument('--data-dir', type=Path, default=input_path('melanoma'))
+    parser.add_argument('--hits', type=Path, default=input_path('motif_instances', '20748339660_hits_wide.csv'))
+    parser.add_argument('--output', type=Path, default=output_path('unidentified_spillover_20748339660'))
     parser.add_argument('--max-fovs', type=int)
     parser.add_argument('--force', action='store_true')
     parser.add_argument('--skip-review', action='store_true')

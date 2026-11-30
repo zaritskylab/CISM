@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Compile existing numerical results into one analysis per page; no new fits."""
+
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import output_path
 from pathlib import Path
 import json
 import html
@@ -15,9 +21,9 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.font_manager import FontProperties
 from matplotlib.textpath import TextToPath
 
-ROOT = Path(__file__).resolve().parent
+ROOT = output_path('robustness')
 DEST = ROOT / 'compiled_report'
-DEST.mkdir(exist_ok=True)
+DEST.mkdir(parents=True,exist_ok=True)
 PAGES = []
 
 def read(name): return pd.read_csv(ROOT / name)
@@ -126,7 +132,7 @@ table(p,H,[brow('underrepresented_4node_035','Four-cell anti-motifs')],W)
 table(p,['Quantity','Value'],[['Fold-union motifs','60'],['Training folds retaining features','38/38'],['Historical AUC at 0.35','0.6958333333333333'],['New seed-0 AUC','0.6958333333333333'],['Bootstrap replicates per interval','10,000']],[2,2.5])
 paragraph(p,'Features are positive depletion magnitudes for observed motifs with two-tailed normal-Z p<0.05 and Z<0. Native CISM training-fold selection retains strict prevalence >0.35 and the top-30-FOV-row cap per class before motif-ID deduplication. Forests have 100 trees; each execution uses a deterministic advancing RNG with the original within-class training-patient ordering.')
 heading(p,'Historical four-point curve: one execution')
-table(p,['Stringency','Two-tailed four-cell AUC'],[[f(r.stringency,2),f(r.roc_auc)] for r in pd.read_csv(ROOT.parents[1]/'melanoma_tutorials/melanoma_tutorials/runtime/absent_discriminative_cism_nn_np/figures/auc_fixed_stringencies_two_vs_lower_tail.csv').itertuples() if r.test=='two_tailed'],[1,2])
+table(p,['Stringency','Two-tailed four-cell AUC'],[[f(r.stringency,2),f(r.roc_auc)] for r in pd.read_csv(output_path('melanoma_tutorials', 'absent_discriminative_cism_nn_np/figures/auc_fixed_stringencies_two_vs_lower_tail.csv')).itertuples() if r.test=='two_tailed'],[1,2])
 uncertainty_note(p)
 paragraph(p,'The historical threshold CSV stores AUC only. The AUC matches exactly, but equality of historical and new patient probabilities cannot be established. The CI uses the new saved seed-0 predictions. Historical fitting used a shared threaded RNG; the new repeats use sequential deterministic RNG progression. The lower-tail and three-cell variants are separate analyses and are not substituted here.')
 sources(p,['additional/binary_summary.csv','additional/reference_replays.json','additional/prepared/underrepresented_4node_035_manifest.json'])

@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Verify and summarize all eight baselines, multiclass, and anti-motifs."""
 from __future__ import annotations
+
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import output_path
 import json
 import pickle
 import argparse
@@ -58,7 +64,7 @@ def main():
             if manifest['kind']=='baseline':
                 with (DEST/'prepared'/f'{name}.pkl').open('rb') as handle:prepared=pickle.load(handle)
                 if name=='crc_cell_type':
-                    frequencies=pd.read_csv(ROOT/'analysis/outputs/crc_singleton_classifier/patient_cell_type_frequencies.csv',index_col=0)
+                    frequencies=pd.read_csv(output_path('crc_singleton_classifier', 'patient_cell_type_frequencies.csv'),index_col=0)
                     frequencies.index='CRC'+frequencies.index.astype(str)
                     np.testing.assert_allclose(prepared['x'],frequencies.loc[prepared['patients']].to_numpy(),rtol=0,atol=1e-15)
                 else:
@@ -77,14 +83,14 @@ def main():
             values=[r['auc'] for r in results]
             binary_summary.append(dict(name=name,n_patients=expected,n_runs=30,mean_auc=np.mean(values),sd_auc=np.std(values,ddof=1),min_auc=min(values),max_auc=max(values),reference_auc=reference['auc'],ci_low=reference['ci_low'],ci_high=reference['ci_high'],positive=reference['positive']))
             if name=='crc_cell_type':
-                old=pd.read_csv(ROOT/'analysis/outputs/crc_singleton_classifier/loocv_predictions.csv')
+                old=pd.read_csv(output_path('crc_singleton_classifier', 'loocv_predictions.csv'))
                 old=old[old.seed==0].copy();old['patient']='CRC'+old.Patient.astype(str)
                 old=old.set_index('patient').reindex(reference['patients'])
                 difference=float(np.max(np.abs(old.p_CLR.to_numpy()-reference['probabilities'])))
                 assert difference<1e-12,difference
                 replay[name]=dict(max_probability_difference=difference)
             if name=='underrepresented_4node_035':
-                old=pd.read_csv(ROOT/'melanoma_tutorials/melanoma_tutorials/runtime/absent_discriminative_cism_nn_np/figures/auc_fixed_stringencies_two_vs_lower_tail.csv')
+                old=pd.read_csv(output_path('melanoma_tutorials', 'absent_discriminative_cism_nn_np', 'figures', 'auc_fixed_stringencies_two_vs_lower_tail.csv'))
                 historical=float(old.loc[(old.test=='two_tailed') & np.isclose(old.stringency,.35),'roc_auc'].iloc[0])
                 assert np.isclose(reference['auc'],historical,rtol=0,atol=1e-12)
                 replay[name]=dict(historical_auc=historical,reference_auc=reference['auc'],auc_replayed=True,probabilities_replayed=False,reason='Historical threshold CSV stores AUC only; no probability-vector equality claimed.')

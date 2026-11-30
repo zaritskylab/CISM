@@ -14,7 +14,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -43,7 +43,7 @@ from analysis.noise_robustness.motif_noise_summary import CELL_ORDER, condition_
 
 
 ROOT = _REPO_ROOT
-INPUT_ROOT = Path("/groups/assafza_group/assafza/Omri/golan_output")
+INPUT_ROOT = input_path('historical_runs')
 ALGORITHM_VERSION = 1
 LABELS = ("NN", "NP")
 # GraphBuilder enumerates sorted consolidated cell names; tumor is absent here.
@@ -64,7 +64,7 @@ class IncompleteCacheError(ValueError):
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-root", type=Path, default=INPUT_ROOT)
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "motif_noise_summary_outputs" / "final_analysis")
+    parser.add_argument("--output-dir", type=Path, default=output_path('motif_noise_summary', 'final_analysis'))
     parser.add_argument("--patient-class", type=Path)
     parser.add_argument("--conditions", nargs="+")
     parser.add_argument("--run-ids", nargs="+", type=int)

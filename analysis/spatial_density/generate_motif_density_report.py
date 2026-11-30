@@ -5,7 +5,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import os
@@ -28,16 +28,12 @@ from matplotlib.backends.backend_pdf import PdfPages
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS_DIR = PROJECT_ROOT / "analysis"
-REPORT_DIR = ANALYSIS_DIR / "reports"
+REPORT_DIR = output_path('reports')
 REPORT_FIGURE_DIR = REPORT_DIR / "figures" / "motif_density"
 REPORT_MD = REPORT_DIR / "motif_density_report.md"
 REPORT_PDF = REPORT_DIR / "motif_density_report.pdf"
 SOURCE_REPORT_DIR = (
-    PROJECT_ROOT
-    / "melanoma_tutorials"
-    / "melanoma_tutorials"
-    / "runtime"
-    / "motif_density_analysis_report_notebook03_discriminative"
+    output_path('melanoma_tutorials', 'motif_density_analysis_report_notebook03_discriminative')
 )
 SOURCE_PLOT_DIR = SOURCE_REPORT_DIR / "plots"
 

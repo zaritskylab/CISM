@@ -1,5 +1,6 @@
 recursive-include cism/FANMOD_binaries *
 include requirements.txt
+include analysis/paths.example.json
 recursive-include analysis/smore_comparison/presets *.json
 recursive-include analysis/smore_comparison *.m
 include analysis/smore_comparison/THIRD_PARTY_NOTICES.md

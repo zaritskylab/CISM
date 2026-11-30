@@ -4,6 +4,12 @@
 Only task-owned local outputs are written. Connected documents are read-only.
 """
 from __future__ import annotations
+
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import output_path, input_path
 import os
 for key in ['OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS']:os.environ[key]='1'
 import argparse
@@ -28,8 +34,8 @@ from analysis.permutation_controls.tnbc_label_permutation import StateReader
 from analysis.permutation_controls import crc_label_permutation as engine
 
 DEST=OUT/'additional'
-MEL=Path('/groups/assafza_group/assafza/Omri/processed_data_23_10_2025')
-STACK=ROOT/'multi_class/runtime/without_pp_remove_tumor/one_vs_one_third_class_confidence_stack'
+MEL=input_path('melanoma_processed')
+STACK=output_path('multiclass', 'without_pp_remove_tumor', 'one_vs_one_third_class_confidence_stack')
 
 def save_prepared(name,data):
     (DEST/'prepared').mkdir(parents=True,exist_ok=True)
@@ -77,12 +83,12 @@ def verify_graph_feature_alignment(patients,x,counts,edges,representation):
 def prepare_baselines():
     mel=pd.read_csv(MEL/'patient_class.csv',header=None,names=['patient','label']).set_index('patient').label.to_dict()
     mel={p:l for p,l in mel.items() if l in ['NN','NP','PN']}
-    raw=pd.read_csv(ROOT/'pet_data/TNBC/patient_class.csv',header=None,names=['patient','days'])
+    raw=pd.read_csv(input_path('tnbc', 'patient_class.csv'),header=None,names=['patient','days'])
     tnbc=dict(zip(raw.patient,np.where(raw.days<1000,'Short-term survival','Long-term survival')))
-    raw=pd.read_csv('/groups/assafza_group/assafza/Datasets/CRC/CRC_patient_class.csv')[['Patient','Group']].dropna().astype(int)
+    raw=pd.read_csv(str(input_path('crc', 'CRC_patient_class.csv')))[['Patient','Group']].dropna().astype(int)
     crc=dict(zip('CRC'+raw.Patient.astype(int).astype(str),raw.Group.map({1:'CLR',2:'DII'})))
     all_graphs={}
-    for source,directory,labels,n in [('melanoma',MEL/'data/melanoma_distance_100_XX',mel,16),('tnbc',ROOT/'pet_data/TNBC',tnbc,16),('crc',Path('/home/omriavit/research/CRC_graphs'),crc,17)]:
+    for source,directory,labels,n in [('melanoma',MEL/'data/melanoma_distance_100_XX',mel,16),('tnbc',input_path('tnbc'),tnbc,16),('crc',input_path('crc_revision', 'CRC_graphs'),crc,17)]:
         cache=DEST/'prepared'/f'{source}_graph_counts.pkl'
         if cache.exists():
             with cache.open('rb') as f:all_graphs[source]=pickle.load(f)
@@ -106,7 +112,7 @@ def prepare_baselines():
             cols=[str(i) for i in range(n)] if representation=='cell_type' else [f'{a}:{b}' for a,b in pairs]
             sources=subset
             if tag=='crc' and representation=='cell_type':
-                path=ROOT/'analysis/outputs/crc_singleton_classifier/patient_cell_type_frequencies.csv'
+                path=output_path('crc_singleton_classifier', 'patient_cell_type_frequencies.csv')
                 freq=pd.read_csv(path,index_col=0);freq.index='CRC'+freq.index.astype(str)
                 patients=list(freq.index);x=freq.to_numpy();cols=list(freq.columns)
                 sources=[dict(path=str(path),sha256=engine.digest(path))]
@@ -129,7 +135,7 @@ def native_methods():
     return ns
 
 def prepare_antimotifs():
-    source=ROOT/'melanoma_tutorials/melanoma_tutorials/runtime/absent_discriminative_cism_nn_np/Melanoma_NN_NP_absent_cism_ready.pkl'
+    source=output_path('melanoma_tutorials', 'absent_discriminative_cism_nn_np', 'Melanoma_NN_NP_absent_cism_ready.pkl')
     with source.open('rb') as f:artifact=StateReader(f).load()
     frame=artifact['discriminator'].cism.motifs_dataset
     classes=artifact['discriminator'].patient_class_df.patient_class
@@ -155,10 +161,10 @@ def prepare_multiclass():
     from cism import build_patient_motif_matrix
     from multi_class.confidence_stacking import make_confidence_scoring_folds,_select_with_training_only_fallback
     from multi_class.motif_panels import make_comparisons,_classes_for_comparison
-    source=ROOT/'multi_class/runtime/without_pp_remove_tumor/artifact/without_pp_remove_tumor_cism_ready.pkl'
+    source=output_path('multiclass', 'without_pp_remove_tumor', 'artifact', 'without_pp_remove_tumor_cism_ready.pkl')
     with source.open('rb') as f:artifact=StateReader(f).load()
     frame=artifact['cism'].motifs_dataset
-    classes=pd.read_csv(ROOT/'melanoma_tutorials/pet_data/Melanoma/patient_class.csv',header=None,names=['patient','patient_class']).set_index('patient')
+    classes=pd.read_csv(input_path('melanoma_graphs', 'patient_class.csv'),header=None,names=['patient','patient_class']).set_index('patient')
     classes=classes[classes.patient_class.isin(['NN','NP','PN'])]
     classes.index=classes.index.astype(str)
     tuning_path=STACK.parent/'one_vs_one_union/comparison_tuning.csv'

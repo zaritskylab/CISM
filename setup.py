@@ -44,6 +44,7 @@ setup(
     py_modules=["motif_hits_from_csv"],
     include_package_data=True,
     package_data={
+        "analysis": ["paths.example.json"],
         "cism": [
             "FANMOD_binaries/*",
             "FANMOD_binaries/**/*",

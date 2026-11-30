@@ -5,7 +5,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -21,7 +21,7 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 
-SOURCE = Path('/groups/assafza_group/assafza/Omri/processed_data_23_10_2025')
+SOURCE = input_path('melanoma_processed')
 DATASET = 'melanoma_distance_100_XX'
 NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 ET.register_namespace('x', NS)

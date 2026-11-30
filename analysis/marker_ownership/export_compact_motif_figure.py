@@ -5,7 +5,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 from zipfile import ZipFile
@@ -23,7 +23,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 from analysis.marker_ownership import export_four_motif_microscopy as source
 from analysis.marker_ownership import export_spillover_microscopy_panels as imaging
 
-BASE = source.ROOT/'analysis/outputs/unidentified_motif_I_IV_examples'
+BASE = output_path('unidentified_motif_I_IV_examples')
 OUT = BASE/'compact'
 MARKERS = {
     'I': ['MECA-79', 'CD11c', 'HLA-DR-DP-DQ', 'CD20'],

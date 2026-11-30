@@ -10,7 +10,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 import ast
 import base64
@@ -35,10 +35,10 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-OUT=ANALYSIS_DIR/'original_motif_induced_pairwise'
-NOTEBOOK=Path('/home/omriavit/CISM/CISM/analysis/Melanoma_MIBITOF/Melanoma_100_distance_NN_NP_depth_4_nodes.ipynb')
-HELPERS=Path('/home/omriavit/CISM/CISM/cism/helpers.py')
-DATA=Path('/groups/assafza_group/assafza/Omri/processed_data_23_10_2025')
+OUT=output_path('original_motif_induced_pairwise')
+NOTEBOOK=input_path('legacy_repository', 'analysis/Melanoma_MIBITOF/Melanoma_100_distance_NN_NP_depth_4_nodes.ipynb')
+HELPERS=input_path('legacy_repository', 'cism/helpers.py')
+DATA=input_path('melanoma_processed')
 
 def notebook_ids(cells,index):
     text=''.join(''.join(o.get('text',[])) for o in cells[index].get('outputs',[]))

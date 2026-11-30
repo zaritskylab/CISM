@@ -6,7 +6,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -24,10 +24,10 @@ from analysis.crc_characterization.plot_crc_motifs_vs_stringency import LegacyRe
 
 
 ROOT = _REPO_ROOT
-DEFAULT_COUNTS = Path("/home/omriavit/research/discriminative_motifs_counts_CRC_4.csv")
-DEFAULT_ARTIFACT = Path("/home/omriavit/research/cism_CRC_4.pkl")
-DEFAULT_LABELS = Path("/groups/assafza_group/assafza/Datasets/CRC/CRC_patient_class.csv")
-DEFAULT_OUTPUT = ROOT / "analysis/outputs/crc_clr_motif_panels"
+DEFAULT_COUNTS = input_path('crc_revision', 'discriminative_motifs_counts_CRC_4.csv')
+DEFAULT_ARTIFACT = input_path('crc_revision', 'cism_CRC_4.pkl')
+DEFAULT_LABELS = input_path('crc', 'CRC_patient_class.csv')
+DEFAULT_OUTPUT = output_path('crc_clr_motif_panels')
 COHORT_TEXT_COLORS = {"CLR": "#2166AC", "DII": "#B33A3A"}
 
 

@@ -6,7 +6,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -26,8 +26,8 @@ import pandas as pd
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("/home/omriavit/research/CRC_cell_type_frequency.csv"))
-    parser.add_argument("--output-dir", type=Path, default=ANALYSIS_DIR / "outputs/crc_cell_type_frequency")
+    parser.add_argument("--source", type=Path, default=input_path('crc_revision', 'CRC_cell_type_frequency.csv'))
+    parser.add_argument("--output-dir", type=Path, default=output_path('crc_cell_type_frequency'))
     parser.add_argument("--panel-label", default="B")
     args = parser.parse_args()
     data = pd.read_csv(args.source)[["Cell Type", "Frequency", "patient_class"]]

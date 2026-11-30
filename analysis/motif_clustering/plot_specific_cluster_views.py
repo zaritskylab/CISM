@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import os
@@ -32,7 +32,7 @@ from sklearn.preprocessing import StandardScaler
 
 
 SCRIPT_DIR = ANALYSIS_DIR
-OUTPUT_DIR = SCRIPT_DIR / "outputs" / "fanmod_patient_motif_clustering_NN_NP_tutorial_artifact"
+OUTPUT_DIR = output_path('fanmod_patient_motif_clustering_NN_NP_tutorial_artifact')
 FIGURE_DIR = OUTPUT_DIR / "figures" / "focused"
 CLASS_COLORS = {"NN": "#2F6C9E", "NP": "#D77A3D"}
 CLUSTER_COLORS = {0: "#2A6FBB", 1: "#C45A3A"}

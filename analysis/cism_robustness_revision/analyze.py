@@ -5,6 +5,12 @@ Run with .venv/bin/python analysis/cism_robustness_revision/analyze.py.
 Google documents and historical artifacts are never written.
 """
 from __future__ import annotations
+
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import output_path, input_path
 import os
 for key in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
     os.environ[key] = '1'
@@ -24,11 +30,11 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import roc_auc_score
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).resolve().parent
+OUT = output_path('robustness')
 sys.path.insert(0, str(ROOT))
 from analysis.noise_robustness import cism_noise_robustness as core
-HIST = ROOT / 'motif_noise_summary_outputs/final_analysis'
-EXTERNAL = Path('/groups/assafza_group/assafza/Omri/processed_data_23_10_2025')
+HIST = output_path('motif_noise_summary', 'final_analysis')
+EXTERNAL = input_path('melanoma_processed')
 THRESHOLDS = [.2, .3, .4, .42, .44, .45, .46, .48, .5, .6, .7, .8]
 
 def write_json(path, obj):
@@ -59,7 +65,7 @@ def summarize_historical():
     for r in runs:
         assert r['settings'] == first['settings'] and r['patients'] == first['patients']
         assert r['n_fovs'] == 76 and r['export_validation']['matched']
-        paths = sorted(p for p in (Path('/groups/assafza_group/assafza/Omri/golan_output/output/parse_cache')/f"run_{r['run_id']}").rglob('*.df_cache') if p.parent.name == '4')
+        paths = sorted(p for p in (input_path('historical_runs', 'output/parse_cache')/f"run_{r['run_id']}").rglob('*.df_cache') if p.parent.name == '4')
         signature = core.result_fingerprint({'paths': [str(p) for p in paths]}, r['settings'])
         assert len(paths) == 76 and signature == r['fingerprint'], f"Changed source: {r['run_id']}"
         audit.append(dict(run_id=r['run_id'], n_fovs=len(paths), fingerprint_matches=True, export_matches=True))
@@ -138,7 +144,7 @@ def run_new(workers=4):
     # A direct replay of the historical reference is separate from the older
     # three-size caches, which can differ in graph preprocessing and annotations.
     r = json.loads((HIST/'runs/raw/run_000.json').read_text())
-    paths = sorted(p for p in Path('/groups/assafza_group/assafza/Omri/golan_output/output/parse_cache/run_0').rglob('*.df_cache') if p.parent.name=='4')
+    paths = sorted(p for p in input_path('historical_runs', 'output/parse_cache/run_0').rglob('*.df_cache') if p.parent.name=='4')
     prepare('nn_np_raw4', paths, r['settings']['patient_classes'], 'NN', 'NP', 4, .46, True)
     jobs += [('nn_np_raw4', seed, THRESHOLDS if seed==0 else [.46]) for seed in range(30)]
     for size in [3,4,5]:
@@ -160,6 +166,7 @@ def main():
     parser.add_argument('--stage', choices=['historical','new','all'], default='all')
     parser.add_argument('--workers', type=int, default=4)
     args = parser.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
     if args.stage in ['historical','all']: summarize_historical()
     if args.stage in ['new','all']: run_new(args.workers)
 

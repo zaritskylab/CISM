@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -28,8 +28,8 @@ import pandas as pd
 from matplotlib.backends.backend_pdf import PdfPages
 
 
-DEFAULT_OUTPUT_DIR = Path("/home/omriavit/CISM/CISM_paper_revision/motif_noise_summary_outputs")
-DEFAULT_ROBUSTNESS_DIR = Path("/home/omriavit/CISM/CISM_paper_revision/motif_induced_distribution_analysis")
+DEFAULT_OUTPUT_DIR = output_path('motif_noise_summary')
+DEFAULT_ROBUSTNESS_DIR = output_path('motif_induced_distribution')
 
 
 def parse_args() -> argparse.Namespace:

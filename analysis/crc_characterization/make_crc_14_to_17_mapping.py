@@ -6,7 +6,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import os
@@ -21,7 +21,7 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
 
 ROOT = _REPO_ROOT
-OUT = ROOT / "analysis/outputs/crc_cell_type_hierarchy"
+OUT = output_path('crc_cell_type_hierarchy')
 STEM = OUT / "crc_paper14_to_cism17_mapping"
 
 ROWS = [

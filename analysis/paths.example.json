@@ -1,0 +1,19 @@
+{
+  "input_root": "../data",
+  "output_root": "outputs",
+  "inputs": {
+    "melanoma": "melanoma",
+    "melanoma_graphs": "melanoma/graphs",
+    "melanoma_processed": "melanoma/processed",
+    "historical_runs": "melanoma/historical_runs",
+    "motif_instances": "melanoma/motif_instances",
+    "crc": "crc",
+    "crc_revision": "crc/revision",
+    "tnbc": "tnbc"
+  },
+  "outputs": {
+    "robustness": "robustness",
+    "multiclass": "multiclass",
+    "melanoma_tutorials": "melanoma_tutorials"
+  }
+}

@@ -72,7 +72,8 @@ other platforms skip it. A successful import is not a substitute for this test.
 ## Analysis modules, notebooks and external inputs
 
 The wheel includes `cism`, `pairwise`, `analysis` and `multi_class`, plus the
-SMORE JSON presets, MATLAB wrapper/shims/notices and macrophage motif manifest.
+path-profile example, SMORE JSON presets, MATLAB wrapper/shims/notices and
+macrophage motif manifest.
 For example:
 
 ```bash
@@ -82,10 +83,11 @@ python -m analysis.smore_comparison.run_smore_matched_batch --help
 ```
 
 Use a source checkout for notebooks, documentation, GNN scripts and older
-analyses that assume repository-relative input paths. Installing a wheel does
+notebook workflows. Installing a wheel does
 not provide private datasets, serialized CISM objects, motif instance files or
-historical caches. Supply explicit input/output paths according to each topic
-README. Do not write runtime outputs into installed package directories.
+historical caches. Configure the shared [path profile and preparation guide](analysis/INPUTS.md),
+or supply explicit input/output arguments documented by the topic README.
+Do not write runtime outputs into installed package directories.
 
 The standalone [S18](analysis/spatial_density/README-s18.md) and
 [macrophage](analysis/marker_ownership/README-macrophage.md) workflows have small

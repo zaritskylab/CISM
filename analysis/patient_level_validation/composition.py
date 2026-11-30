@@ -5,6 +5,12 @@ Primary uses the original figure's retained graph vertices.
 All raw cells and current tutorial graph vertices are explicit sensitivities.
 """
 from __future__ import annotations
+
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import output_path, input_path
 import argparse
 import hashlib
 import json
@@ -22,9 +28,9 @@ from scipy.stats import mannwhitneyu
 import scipy
 
 ROOT = Path(__file__).resolve().parents[2]
-CELLS = Path('/groups/assafza_group/assafza/Datasets/Melanoma/mapped_cell_types.csv')
-GRAPHS = ROOT / 'melanoma_tutorials/pet_data/Melanoma'
-ORIGINAL_GRAPHS = Path('/groups/assafza_group/assafza/Omri/processed_data_23_10_2025/data/melanoma_distance_100_XX')
+CELLS = input_path('melanoma', 'mapped_cell_types.csv')
+GRAPHS = input_path('melanoma_graphs')
+ORIGINAL_GRAPHS = input_path('melanoma_processed', 'data/melanoma_distance_100_XX')
 ORIGINAL_TYPES = dict(enumerate(['b cell','cd4 apc','cd4 t cell','treg','cd8 t cell','DC','gc','hevs','mac','memory%cd4 t cell','nk cell','neutrophil','stroma','tumor','unidentified','blood vessels']))
 
 def holm(p):
@@ -146,7 +152,7 @@ def main():
     ap.add_argument('--cells-csv',type=Path,default=CELLS)
     ap.add_argument('--graph-dir',type=Path,default=GRAPHS)
     ap.add_argument('--original-graph-dir',type=Path,default=ORIGINAL_GRAPHS)
-    ap.add_argument('--output-dir',type=Path,default=Path(__file__).with_name('composition'))
+    ap.add_argument('--output-dir',type=Path,default=output_path('patient_level_validation', 'composition'))
     ap.add_argument('--permutations',type=int,default=20000)
     ap.add_argument('--seed',type=int,default=20261109)
     ap.add_argument('--fov-areas-csv',type=Path,help='Verified areas: patient_id,fov,area_mm2; never inferred from centroids')

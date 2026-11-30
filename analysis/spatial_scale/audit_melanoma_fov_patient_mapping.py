@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import input_path, output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import re
@@ -18,8 +18,8 @@ import pandas as pd
 
 
 ROOT = _REPO_ROOT
-MELANOMA = ROOT / "melanoma_tutorials" / "pet_data" / "Melanoma"
-RUNTIME = ROOT / "melanoma_tutorials" / "melanoma_tutorials" / "runtime"
+MELANOMA = input_path('melanoma_graphs')
+RUNTIME = output_path('melanoma_tutorials')
 OUTPUT = RUNTIME / "crop_fov_scale_experiment" / "cell_count_scale_control"
 PATTERN = re.compile(r"Patient_(\d+)_FOV(FOV\d+)\.txt")
 
@@ -40,7 +40,7 @@ def main() -> None:
             "patient_class": class_lookup.loc[patient_uid],
             "source_fov": match.group(2),
             "derived_fov": match.group(2),
-            "graph_file": str(graph.relative_to(ROOT)),
+            "graph_file": str(graph.resolve()),
         })
     original_df = pd.DataFrame(original)
     if original_df["source_fov"].duplicated().any():
@@ -78,7 +78,7 @@ def main() -> None:
                     "patient_class": record.patient_class,
                     "source_fov": record.source_fov,
                     "derived_fov": derived_fov,
-                    "graph_file": str((folder / record.file).relative_to(ROOT)),
+                    "graph_file": str((folder / record.file).resolve()),
                 })
 
     manifest = pd.DataFrame(rows).sort_values(["dataset", "patient_uid", "source_fov", "derived_fov"])

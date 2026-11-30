@@ -7,7 +7,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -26,11 +26,10 @@ from PIL import Image
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SOURCE_DIR = (
-    PROJECT_ROOT / "melanoma_tutorials" / "melanoma_tutorials" / "runtime"
-    / "motif_density_analysis_report_notebook03_discriminative"
+    output_path('melanoma_tutorials', 'motif_density_analysis_report_notebook03_discriminative')
 )
-DEFAULT_IMAGE_DIR = Path("/groups/assafza_group/assafza/Datasets/Melanoma/raw_data")
-DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "analysis" / "reports" / "motif_density_edge_corrected"
+DEFAULT_IMAGE_DIR = input_path('melanoma', 'raw_data')
+DEFAULT_OUTPUT_DIR = output_path('reports', 'motif_density_edge_corrected')
 PIXEL_SIZE_MICRONS = 0.5
 RADII = (25, 50, 100, 150, 200)
 

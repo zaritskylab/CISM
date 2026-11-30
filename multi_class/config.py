@@ -1,25 +1,25 @@
 from __future__ import annotations
 
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from analysis._paths import fanmod_binary, input_path, output_path
+
 from dataclasses import dataclass
 from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MELANOMA_TUTORIAL_DIR = PROJECT_ROOT / "melanoma_tutorials"
-NESTED_TUTORIAL_RUNTIME_DIR = MELANOMA_TUTORIAL_DIR / "melanoma_tutorials" / "runtime"
-FLAT_TUTORIAL_RUNTIME_DIR = MELANOMA_TUTORIAL_DIR / "runtime"
-TUTORIAL_RUNTIME_DIR = (
-    NESTED_TUTORIAL_RUNTIME_DIR
-    if (NESTED_TUTORIAL_RUNTIME_DIR / "serialized" / "Melanoma_cism_ready.pkl").exists()
-    else FLAT_TUTORIAL_RUNTIME_DIR
-)
-ORIGINAL_DATASET_DIR = MELANOMA_TUTORIAL_DIR / "pet_data" / "Melanoma"
+TUTORIAL_RUNTIME_DIR = output_path('melanoma_tutorials')
+ORIGINAL_DATASET_DIR = input_path('melanoma_graphs')
 PATIENT_CLASS_CSV = ORIGINAL_DATASET_DIR / "patient_class.csv"
 EXISTING_ARTIFACT = TUTORIAL_RUNTIME_DIR / "serialized" / "Melanoma_cism_ready.pkl"
-DEFAULT_RAW_CENTROIDS_PATH = Path("/groups/assafza_group/assafza/Datasets/Melanoma/mapped_cell_types.csv")
-RUNTIME_DIR = Path(__file__).resolve().parent / "runtime"
-FANMOD_BINARY_DIR = PROJECT_ROOT / "FANMOD_binaries"
-EXTERNAL_WITHOUT_PP_ROOT = Path("/groups/assafza_group/assafza/Omri/processed_data_23_10_2025")
+DEFAULT_RAW_CENTROIDS_PATH = input_path('melanoma', 'mapped_cell_types.csv')
+RUNTIME_DIR = output_path('multiclass')
+FANMOD_BINARY_DIR = fanmod_binary().parent
+EXTERNAL_WITHOUT_PP_ROOT = input_path('melanoma_processed')
 EXTERNAL_WITHOUT_PP_DATASET_FOLDER = "melanoma_distance_100_XX"
 
 DATASET_TYPE = "Disease"
@@ -82,6 +82,4 @@ METHODS = (*MOTIF_PANEL_METHODS, *CONFIDENCE_STACK_METHODS)
 
 
 def fanmod_executable_name() -> str:
-    import platform
-
-    return "LocalFANMOD - Windows" if platform.system().lower().startswith("win") else "LocalFANMOD"
+    return fanmod_binary().name

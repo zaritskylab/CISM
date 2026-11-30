@@ -54,6 +54,10 @@ The shared implementation lives in [cism/](cism/), pairwise comparison code in [
 
 This branch includes code, usage documentation, and notebooks with saved outputs cleared. Input datasets, serialized objects, intermediate results, generated plots/reports, shell scripts, and scheduler launchers are excluded from the revision additions. Some analyses require external data or historical saved results; see the topic READMEs and script arguments before running them.
 
+Input locations, required files and per-analysis preparation steps are documented
+in [analysis/INPUTS.md](analysis/INPUTS.md). Use the shared Python runner with a
+local path profile when running revision scripts on another machine.
+
 ### Installation and Dependencies
 
 See [INSTALL.md](INSTALL.md) for core/analysis dependency choices, optional

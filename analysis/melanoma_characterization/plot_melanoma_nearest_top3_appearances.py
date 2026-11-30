@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -26,8 +26,8 @@ import pandas as pd
 
 
 ROOT = _REPO_ROOT
-RUNS = ROOT / "melanoma_tutorials/melanoma_tutorials/runtime/cism_label_permutation_test"
-ARTIFACT = ROOT / "melanoma_tutorials/melanoma_tutorials/runtime/serialized/Melanoma_cism_ready.pkl"
+RUNS = output_path('melanoma_tutorials', 'cism_label_permutation_test')
+ARTIFACT = output_path('melanoma_tutorials', 'serialized', 'Melanoma_cism_ready.pkl')
 
 
 def save_figure(fig, report: Path, name: str) -> None:

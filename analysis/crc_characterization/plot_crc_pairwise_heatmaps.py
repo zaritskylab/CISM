@@ -6,7 +6,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 import base64
 import hashlib
@@ -26,8 +26,8 @@ import pandas as pd
 from analysis.crc_characterization.plot_crc_motifs_vs_stringency import LegacyReader
 
 ROOT = _REPO_ROOT
-OUT = ROOT / "analysis/outputs/crc_pairwise"
-SOURCE = Path("/home/omriavit/research")
+OUT = output_path('crc_pairwise')
+SOURCE = input_path('crc_revision')
 CELL_TYPES = ['Bcell', 'CD3T', 'CD4T', 'CD8T', 'DC', 'Endothelial',
               'Fibroblast', 'Lymphatic', 'Macrophage', 'Neuron', 'Neutrophil',
               'Plasma', 'SMV', 'Stroma', 'Treg', 'Tumor', 'Unidentified']
@@ -89,7 +89,7 @@ def main():
     with artifact_path.open('rb') as handle:
         artifact = LegacyReader(handle).load()
     data = artifact.motifs_dataset.copy()
-    labels_path = Path('/groups/assafza_group/assafza/Datasets/CRC/CRC_patient_class.csv')
+    labels_path = input_path('crc', 'CRC_patient_class.csv')
     raw = pd.read_csv(labels_path)[['Patient', 'Group']].dropna()
     labels = raw.set_index(raw.Patient.astype(int)).Group.astype(int).map({1: 'CLR', 2: 'DII'})
     data['patient_class'] = pd.Categorical(data.Patient.map(labels))

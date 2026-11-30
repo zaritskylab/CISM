@@ -15,7 +15,19 @@ python -m analysis.smore_comparison.evaluate_smore_matched --help
 python -m analysis.noise_robustness.cism_noise_robustness --help
 ```
 
-Direct script execution is also supported. Existing output locations under `analysis/outputs/`, `analysis/reports/`, and tutorial runtime directories are preserved. Supply the input paths required by each command; some scripts retain the original cluster paths and environment defaults. Plotting/report builders consume external saved results and are included as source code only. Scripts that parse historical notebook outputs require a separate executed notebook; for example, pass it using `plot_unidentified_motif_cluster_enrichment.py --notebook PATH`.
+Use [INPUTS.md](INPUTS.md) to configure input/output roots, inspect required
+files and follow each analysis's preparation chain. A shared runner applies
+configuration before imports, including worker processes:
+
+```bash
+python -m analysis.run --paths-config /path/to/paths.local.json --list-inputs
+python -m analysis.run --paths-config /path/to/paths.local.json \
+  analysis.cism_robustness_revision.analyze --help
+```
+
+Existing per-script path arguments remain available. Plotting/report builders
+consume separately stored results. Notebooks retain their own path settings;
+legacy notebook-output readers require a separate executed original copy.
 
 ## Topics
 

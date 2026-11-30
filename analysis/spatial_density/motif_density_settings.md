@@ -2,6 +2,13 @@
 
 This analysis tests whether the 19 hard discriminative melanoma motifs from notebooks 2/3 appear in locally dense or sparse tissue regions.
 
+Current locations are configured through [INPUTS.md](../INPUTS.md):
+`melanoma_graphs/raw_cells.csv`, `melanoma_graphs` for graphs, and the
+`melanoma_tutorials` output/artifact directory. The selected-motif CSV is under
+the configured output root. Paths below identify the historical layout; use the
+profile or explicit arguments on a new machine. These are historical density
+settings; the final S18 workflow has its own [protocol](README-s18.md).
+
 ## Inputs
 
 - Motif source: `analysis/outputs/notebook03_selected_discriminative_motifs.csv`

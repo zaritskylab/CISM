@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import gc
@@ -30,29 +30,14 @@ except ImportError:  # pragma: no cover - cluster env should have scipy, but kee
 
 REPO_ROOT = _REPO_ROOT
 CROP_ROOT = (
-    REPO_ROOT
-    / "melanoma_tutorials"
-    / "melanoma_tutorials"
-    / "runtime"
-    / "crop_fov_scale_experiment"
+    output_path('melanoma_tutorials', 'crop_fov_scale_experiment')
 )
 REPORT_ROOT = CROP_ROOT / "melanoma_cropped_fov_report"
 REFERENCE_CSV = (
-    REPO_ROOT
-    / "melanoma_tutorials"
-    / "melanoma_tutorials"
-    / "runtime"
-    / "split_fov_scale_experiment"
-    / "fold_union_stringency_046_stability"
-    / "native_fold_union_selected_motifs.csv"
+    output_path('melanoma_tutorials', 'split_fov_scale_experiment', 'fold_union_stringency_046_stability', 'native_fold_union_selected_motifs.csv')
 )
 ORIGINAL_ARTIFACT = (
-    REPO_ROOT
-    / "melanoma_tutorials"
-    / "melanoma_tutorials"
-    / "runtime"
-    / "serialized"
-    / "Melanoma_cism_ready.pkl"
+    output_path('melanoma_tutorials', 'serialized', 'Melanoma_cism_ready.pkl')
 )
 CROP_FRACTIONS = [0.9, 0.8, 0.7, 0.6, 0.5]
 

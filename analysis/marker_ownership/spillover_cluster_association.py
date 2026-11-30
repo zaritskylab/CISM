@@ -5,7 +5,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 import json
@@ -17,8 +17,8 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 ROOT = _REPO_ROOT
-BASE = ROOT/'analysis/outputs/unidentified_spillover_20748339660'
-CLUSTERS = ROOT/'analysis/outputs/unidentified_neighbor_enrichment'
+BASE = output_path('unidentified_spillover_20748339660')
+CLUSTERS = output_path('unidentified_neighbor_enrichment')
 
 
 def bh(p):

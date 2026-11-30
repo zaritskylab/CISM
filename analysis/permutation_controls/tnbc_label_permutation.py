@@ -6,7 +6,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import input_path, output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 import argparse
 import hashlib
@@ -122,9 +122,9 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['run', 'aggregate'])
-    parser.add_argument('--artifact', type=Path, default=ROOT / 'tutorials/runtime/serialized/TNBC_cism_ready.pkl')
-    parser.add_argument('--labels', type=Path, default=ROOT / 'pet_data/TNBC/patient_class.csv')
-    parser.add_argument('--output-root', type=Path, default=ROOT / 'analysis/outputs/tnbc_label_permutation_updated')
+    parser.add_argument('--artifact', type=Path, default=output_path('tutorials', 'serialized', 'TNBC_cism_ready.pkl'))
+    parser.add_argument('--labels', type=Path, default=input_path('tnbc', 'patient_class.csv'))
+    parser.add_argument('--output-root', type=Path, default=output_path('tnbc_label_permutation_updated'))
     parser.add_argument('--original', action='store_true')
     parser.add_argument('--seed-start', type=int, default=0)
     parser.add_argument('--count', type=int, default=100)

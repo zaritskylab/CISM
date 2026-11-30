@@ -12,14 +12,14 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, output_root, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 from pathlib import Path
 import subprocess
 
 
-OUT = ANALYSIS_DIR / "outputs" / "crc_cell_type_hierarchy"
+OUT = output_path('crc_cell_type_hierarchy')
 OUT.mkdir(parents=True, exist_ok=True)
 
 W, H = 1800, 1320

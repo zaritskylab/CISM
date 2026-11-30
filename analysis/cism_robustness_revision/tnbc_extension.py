@@ -4,6 +4,12 @@
 Both settings use matched per-fold forest states from the saved third trial,
 so their difference isolates features selected at the two fixed thresholds.
 """
+
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import input_path, output_path
 import os
 for k in ['OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS']:os.environ[k]='1'
 from concurrent.futures import ProcessPoolExecutor
@@ -21,9 +27,9 @@ from analysis.permutation_controls import tnbc_label_permutation as tnbc
 from analysis.permutation_controls import crc_label_permutation as engine
 
 DEST=OUT/'tnbc'
-ARTIFACT=ROOT/'tutorials/runtime/serialized/TNBC_cism_ready.pkl'
-LABELS=ROOT/'pet_data/TNBC/patient_class.csv'
-BASE=ROOT/'analysis/outputs/tnbc_label_permutation_updated/original'
+ARTIFACT=output_path('tutorials', 'serialized', 'TNBC_cism_ready.pkl')
+LABELS=input_path('tnbc', 'patient_class.csv')
+BASE=output_path('tnbc_label_permutation_updated', 'original')
 
 def prepare():
     DEST.mkdir(exist_ok=True)

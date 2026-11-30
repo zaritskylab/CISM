@@ -5,7 +5,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, output_root, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import json
@@ -30,13 +30,13 @@ from matplotlib.backends.backend_pdf import PdfPages
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ANALYSIS_DIR = PROJECT_ROOT / "analysis"
-OUTPUT_DIR = ANALYSIS_DIR / "outputs"
-OUTPUT_FIGURE_DIR = OUTPUT_DIR / "figures"
-REPORT_DIR = ANALYSIS_DIR / "reports"
+OUTPUT_DIR = output_root()
+OUTPUT_FIGURE_DIR = output_path('figures')
+REPORT_DIR = output_path('reports')
 REPORT_FIGURE_DIR = REPORT_DIR / "figures"
 REPORT_MD = REPORT_DIR / "imbalance_sensitivity_report.md"
 REPORT_PDF = REPORT_DIR / "imbalance_sensitivity_report.pdf"
-PANEL_CD_CSV = OUTPUT_DIR / "panels_C_D_auc_stringency_summary.csv"
+PANEL_CD_CSV = output_path('panels_C_D_auc_stringency_summary.csv')
 PANEL_CD_MD = REPORT_DIR / "panels_C_D_auc_stringency_summary.md"
 
 

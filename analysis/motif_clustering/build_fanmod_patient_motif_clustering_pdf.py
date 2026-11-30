@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import os
@@ -31,7 +31,7 @@ from PIL import Image
 
 
 SCRIPT_DIR = ANALYSIS_DIR
-DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "outputs" / "fanmod_patient_motif_clustering_NN_NP"
+DEFAULT_OUTPUT_DIR = output_path('fanmod_patient_motif_clustering_NN_NP')
 
 
 def configure_style() -> None:

@@ -6,7 +6,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 import base64
 import hashlib
@@ -28,8 +28,8 @@ import pandas as pd
 from analysis.crc_characterization.plot_crc_motifs_vs_stringency import LegacyReader
 
 ROOT = _REPO_ROOT
-OUT = ROOT / 'analysis/outputs/crc_clr_motif_panels'
-SOURCE = Path('/home/omriavit/research')
+OUT = output_path('crc_clr_motif_panels')
+SOURCE = input_path('crc_revision')
 TYPES = ['Bcell', 'CD3T', 'CD4T', 'CD8T', 'DC', 'Endothelial', 'Fibroblast',
          'Lymphatic', 'Macrophage', 'Neuron', 'Neutrophil', 'Plasma', 'SMV',
          'Stroma', 'Treg', 'Tumor', 'Unidentified']
@@ -98,8 +98,8 @@ def main():
     artifact_path = SOURCE / 'cism_CRC_4.pkl'
     with artifact_path.open('rb') as handle:
         data = LegacyReader(handle).load().motifs_dataset.copy()
-    selected = pd.read_csv(ROOT / 'analysis/outputs/crc_pairwise/selected_motifs.csv')
-    labels = pd.read_csv(ROOT / 'analysis/outputs/crc_stringency/crc_patient_labels.csv').set_index('Patient').patient_class
+    selected = pd.read_csv(output_path('crc_pairwise', 'selected_motifs.csv'))
+    labels = pd.read_csv(output_path('crc_stringency', 'crc_patient_labels.csv')).set_index('Patient').patient_class
     clr_patients = sorted(labels[labels == 'CLR'].index)
     clr = data[data.Patient.isin(clr_patients) & data.ID.isin(selected[selected.patient_class == 'CLR'].ID)]
     ranking = clr.groupby('ID', observed=True).agg(total_CLR_count=('Count', 'sum'),
@@ -152,7 +152,7 @@ def main():
 
         # Pick the CLR patient with the highest pooled count of the three motifs.
         patient = int(counts.sum().idxmax())
-        raw = pd.read_csv('/groups/assafza_group/assafza/Datasets/CRC/CRC_cells.csv',
+        raw = pd.read_csv(str(input_path('crc', 'CRC_cells.csv')),
                          usecols=['cellID', 'fov', 'centroid_x', 'centroid_y', 'class'])
         raw = raw[raw.fov.str.extract(r'^P(\d+)_')[0].astype(int) == patient]
         instance_rows, overlay_outputs, validations = [], [], []

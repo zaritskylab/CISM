@@ -9,7 +9,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 from zipfile import ZipFile
@@ -29,8 +29,8 @@ from matplotlib.backends.backend_pdf import PdfPages
 from analysis.marker_ownership import export_spillover_microscopy_panels as imaging
 
 ROOT = _REPO_ROOT
-AUDIT = ROOT/'analysis/outputs/unidentified_spillover_20748339660'
-SOURCE = Path('/groups/assafza_group/assafza/Omri/melanoma_motif_instances')
+AUDIT = output_path('unidentified_spillover_20748339660')
+SOURCE = input_path('motif_instances')
 KEY = ['patient number', 'fov', 'cell_id']
 CONFIG = [
     dict(roman='I', motif=4071751116, focal='C',
@@ -203,7 +203,7 @@ def context_figure(case):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data-dir',type=Path,default=imaging.DATA)
-    parser.add_argument('--output',type=Path,default=ROOT/'analysis/outputs/unidentified_motif_I_IV_examples')
+    parser.add_argument('--output',type=Path,default=output_path('unidentified_motif_I_IV_examples'))
     args=parser.parse_args(); args.output.mkdir(parents=True,exist_ok=True)
     audit=pd.read_csv(AUDIT/'per_cell_summary.csv',low_memory=False).rename(columns={'in_motif':'original_20748339660_member'})
     selected,coverage=select_cells(audit)

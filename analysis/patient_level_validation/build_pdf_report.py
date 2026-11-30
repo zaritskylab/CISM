@@ -3,6 +3,12 @@
 Uses installed Matplotlib only for PDF typesetting. No analyses are rerun.
 The numerical appendices retain every nonredundant field from result CSVs.
 """
+
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import output_path
 from pathlib import Path
 import json
 import math
@@ -19,7 +25,7 @@ from PIL import Image
 import numpy as np
 import pandas as pd
 
-BASE=Path(__file__).resolve().parent
+BASE=output_path('patient_level_validation')
 OUT=BASE/'CISM_patient_level_validation_report.pdf'
 BLUE='#244b68'
 INK='#263441'

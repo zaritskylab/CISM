@@ -14,7 +14,7 @@ os.environ.setdefault('MPLCONFIGDIR', '/tmp/cism-robustness-mpl')
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from analyze import OUT, core, patient_bootstrap, write_json
+from analyze import HIST, OUT, core, patient_bootstrap, write_json
 
 ORIGINAL_TYPES = ['b cell','cd4 apc','cd4 t cell','treg','cd8 t cell','DC','gc','hevs','mac','memory%cd4 t cell','nk cell','neutrophil','stroma','tumor','unidentified','blood vessels']
 
@@ -147,7 +147,7 @@ def main():
     fig.text(.5,.01,'Original CISM selector; crosses indicate undefined AUC due to empty-feature folds.',ha='center',fontsize=9)
     fig.tight_layout(rect=[0,.04,1,1]);fig.savefig(OUT/'primary_parameter_sensitivity.png',dpi=180);fig.savefig(OUT/'primary_parameter_sensitivity.pdf');plt.close(fig)
     ref=json.loads((OUT/'executions/nn_np_raw4_seed_000.json').read_text())
-    old=json.loads((OUT.parents[1]/'motif_noise_summary_outputs/final_analysis/runs/raw/run_000.json').read_text())
+    old=json.loads((HIST/'runs/raw/run_000.json').read_text())
     replay=dict(historical_auc=old['selections']['fixed']['auc'],new_auc=next(x['auc'] for x in ref['curves'] if x['stringency']==.46),selected_motif_sets_identical=set(ref['motif_ids']['0.46'])==set(old['selections']['fixed']['motif_ids']),max_prediction_difference=float(np.max(np.abs(np.array(ref['probabilities']['0.46'])-np.array(old['probabilities']['0.46'])))))
     write_json(OUT/'reference_replay_audit.json',replay)
     print(primary.to_string(index=False));print('Replay audit:',replay)

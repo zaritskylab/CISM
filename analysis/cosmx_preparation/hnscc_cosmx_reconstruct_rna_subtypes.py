@@ -15,7 +15,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -208,7 +208,7 @@ def write_marker_report(expr_path: Path, out_path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset-root", default="/groups/assafza_group/assafza/Datasets/HNSCC_CosMX")
+    parser.add_argument("--dataset-root", default=str(input_path('hnscc_cosmx')))
     parser.add_argument("--outdir", default="analysis/hnscc_cosmx/reconstructed_rna_subtypes")
     parser.add_argument("--chunksize", type=int, default=25000)
     parser.add_argument("--dry-run", action="store_true", help="Only write marker availability report.")

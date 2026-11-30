@@ -11,7 +11,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -336,8 +336,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
     run_parser = sub.add_parser('run')
-    run_parser.add_argument('--artifact', type=Path, default=Path('/home/omriavit/research/cism_CRC_4.pkl'))
-    run_parser.add_argument('--labels', type=Path, default=Path('/groups/assafza_group/assafza/Datasets/CRC/CRC_patient_class.csv'))
+    run_parser.add_argument('--artifact', type=Path, default=input_path('crc_revision', 'cism_CRC_4.pkl'))
+    run_parser.add_argument('--labels', type=Path, default=input_path('crc', 'CRC_patient_class.csv'))
     run_parser.add_argument('--original', action='store_true')
     run_parser.add_argument('--seed-start', type=int, default=0)
     run_parser.add_argument('--count', type=int, default=10)
@@ -354,7 +354,7 @@ def main():
     agg_parser.add_argument('--figure-reference', type=Path,
                             help='Display a historical original summary; keep completed permutation values unchanged')
     for p in [run_parser, agg_parser]:
-        p.add_argument('--output-root', type=Path, default=ROOT / 'analysis/outputs/crc_label_permutation_historical')
+        p.add_argument('--output-root', type=Path, default=output_path('crc_label_permutation_historical'))
     args = parser.parse_args()
     if args.seed_start < 0 or (args.command == 'run' and args.count < 1):
         parser.error('Seed start must be nonnegative and count positive')

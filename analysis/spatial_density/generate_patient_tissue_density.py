@@ -7,7 +7,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -27,8 +27,8 @@ from scipy.stats import mannwhitneyu, ttest_ind
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CELLS = Path("/groups/assafza_group/assafza/Datasets/Melanoma/mapped_cell_types.csv")
-DEFAULT_OUTPUT = PROJECT_ROOT / "analysis" / "reports" / "tissue_density_patient_50um"
+DEFAULT_CELLS = input_path('melanoma', 'mapped_cell_types.csv')
+DEFAULT_OUTPUT = output_path('reports', 'tissue_density_patient_50um')
 COLORS = {"NN": "#5B7DB1", "NP": "#D88452"}
 
 

@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -22,7 +22,7 @@ import pandas as pd
 
 
 ROOT = _REPO_ROOT
-OUTPUT = ROOT / "analysis/outputs/smore_matched"
+OUTPUT = output_path('smore_matched')
 TYPES = [
     "b cell", "cd4 apc", "cd4 t cell", "treg", "cd8 t cell", "DC", "gc",
     "hevs", "mac", "memory%cd4 t cell", "nk cell", "neutrophil", "stroma",

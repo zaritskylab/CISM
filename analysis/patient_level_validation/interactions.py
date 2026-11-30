@@ -5,6 +5,12 @@ Original graph code mapping is taken from Melanoma_100_distance_NN_NP.ipynb.
 All eligible edge types are tested because exact manuscript S2 targets were unavailable.
 """
 from __future__ import annotations
+
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import output_path, input_path
 import argparse
 import hashlib
 import json
@@ -25,8 +31,8 @@ from numba import njit
 from scipy.stats import mannwhitneyu
 
 ROOT = Path(__file__).resolve().parent
-GRAPH_DIR = Path('/groups/assafza_group/assafza/Omri/processed_data_23_10_2025/data/melanoma_distance_100_XX')
-LABELS = ROOT.parents[1] / 'melanoma_tutorials/pet_data/Melanoma/patient_class.csv'
+GRAPH_DIR = input_path('melanoma_processed', 'data/melanoma_distance_100_XX')
+LABELS = input_path('melanoma_graphs', 'patient_class.csv')
 NAMES = ['B cell', 'CD4 APC', 'CD4 T cell', 'CD4 Treg', 'CD8 T cell', 'DCs',
          'Germinal Center B cell', 'Hevs', 'MAC', 'Memory CD4 T Cell', 'NK cell',
          'Neutrophil', 'Stroma', 'Tumor', 'Unidentified', 'Vessels']
@@ -197,7 +203,7 @@ def plots(frame,stats,spatial,out):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--graphs',type=Path,default=GRAPH_DIR);parser.add_argument('--labels',type=Path,default=LABELS);parser.add_argument('--permutations',type=int,default=10000);parser.add_argument('--degree-permutations',type=int,default=10000);parser.add_argument('--seed',type=int,default=20261109);parser.add_argument('--workers',type=int,default=8)
-    args=parser.parse_args();out=ROOT/'interactions';out.mkdir(exist_ok=True)
+    args=parser.parse_args();out=output_path('patient_level_validation', 'interactions');out.mkdir(parents=True,exist_ok=True)
     assert args.permutations>=10000 and args.degree_permutations>=10000
     labels=pd.read_csv(args.labels,header=None,names=['uid','group']).set_index('uid')['group']
     items=[]

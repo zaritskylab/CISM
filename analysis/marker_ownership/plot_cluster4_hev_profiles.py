@@ -5,7 +5,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 import json
@@ -17,8 +17,8 @@ import matplotlib.pyplot as plt
 from analysis.marker_ownership.unidentified_neighbor_enrichment import FEATURES, KEY
 
 ROOT = ANALYSIS_DIR
-SOURCE = Path('/groups/assafza_group/assafza/Datasets/Melanoma')
-RUN = ROOT/'outputs/unidentified_neighbor_enrichment_minmax'
+SOURCE = input_path('melanoma')
+RUN = output_path('unidentified_neighbor_enrichment_minmax')
 OUT = RUN/'cluster4_vs_hev'
 OUT.mkdir(parents=True,exist_ok=True)
 assignments = pd.read_csv(RUN/'cell_cluster_assignments.csv')

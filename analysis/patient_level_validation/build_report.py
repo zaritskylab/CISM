@@ -1,4 +1,10 @@
 """Build reviewable report from computed tables, never hard-code numerical results."""
+
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import output_path
 from pathlib import Path
 import json
 import platform
@@ -11,7 +17,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-BASE=Path(__file__).resolve().parent
+BASE=output_path('patient_level_validation')
 
 def table(df):
     cols=list(df.columns)

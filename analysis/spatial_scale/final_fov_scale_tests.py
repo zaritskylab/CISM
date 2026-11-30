@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import gc
@@ -26,7 +26,7 @@ REPO_ROOT = _REPO_ROOT
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-RUNTIME = REPO_ROOT / "melanoma_tutorials" / "melanoma_tutorials" / "runtime"
+RUNTIME = output_path('melanoma_tutorials')
 FOV_COUNTS_CSV = RUNTIME / "fov_scale_motif_counts_nn_np" / "fov_motif_counts_per_fov.csv"
 ORIGINAL_ARTIFACT = RUNTIME / "serialized" / "Melanoma_cism_ready.pkl"
 ASYM_DIR = RUNTIME / "asymmetric_stringency"

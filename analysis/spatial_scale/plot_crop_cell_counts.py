@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 from pathlib import Path
@@ -18,7 +18,7 @@ import pandas as pd
 
 
 ROOT = _REPO_ROOT
-RUNTIME = ROOT / "melanoma_tutorials" / "melanoma_tutorials" / "runtime"
+RUNTIME = output_path('melanoma_tutorials')
 CROP_ROOT = RUNTIME / "crop_fov_scale_experiment"
 OUTPUT = CROP_ROOT / "cell_count_scale_control"
 FRACTIONS = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5)

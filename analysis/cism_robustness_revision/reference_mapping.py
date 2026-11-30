@@ -1,4 +1,10 @@
 """Compare the tutorial's 19-motif reference by labelled graph isomorphism."""
+
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import output_path, input_path
 import base64
 import json
 import pickle
@@ -10,7 +16,7 @@ from analyze import OUT, ROOT, core, write_json
 sys.path.insert(0,str(ROOT))
 
 def main():
-    source=ROOT/'melanoma_tutorials/melanoma_tutorials/runtime'
+    source=output_path('melanoma_tutorials')
     reference=pd.read_csv(source/'split_fov_scale_experiment/fold_union_stringency_046_stability/native_fold_union_selected_motifs.csv')
     with (source/'serialized/Melanoma_cism_ready.pkl').open('rb') as f: artifact=pickle.load(f)
     frame=artifact['cism'].motifs_dataset
@@ -23,7 +29,7 @@ def main():
     native={int(mid):graph(frame[frame.ID==mid].iloc[0].motif) for mid in reference.ID}
     recovery=pd.read_csv(OUT/'motif_recovery.csv').set_index('motif_id')
     raw={}
-    exportroot=Path('/groups/assafza_group/assafza/Omri/golan_output/output/Melanoma/Motifs')
+    exportroot=input_path('historical_runs', 'output/Melanoma/Motifs')
     for path in sorted(exportroot.glob('discriminative_motifs*.csv')):
         for _,row in pd.read_csv(path).iterrows():
             mid=int(row.motif_id)

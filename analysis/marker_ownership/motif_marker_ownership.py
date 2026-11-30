@@ -9,7 +9,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 from zipfile import ZipFile
@@ -26,9 +26,9 @@ from scipy.spatial import cKDTree
 from analysis.marker_ownership import unidentified_spillover as old
 
 ROOT=_REPO_ROOT
-DATA=Path('/groups/assafza_group/assafza/Datasets/Melanoma')
-HITS=Path('/groups/assafza_group/assafza/Omri/melanoma_motif_instances')
-OUT=ROOT/'analysis/outputs/motif_marker_ownership'
+DATA=input_path('melanoma')
+HITS=input_path('motif_instances')
+OUT=output_path('motif_marker_ownership')
 KEY=['patient number','fov','cell_id']
 CONFIG=[('I',4071751116,'cell3','HEV'),('II',15341317580,'cell2','HEV'),
         ('III',17763644908,'cell3','DC'),('IV',4880694732,'cell1','DC')]

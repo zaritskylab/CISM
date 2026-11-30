@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, output_root, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import os
@@ -33,8 +33,8 @@ except ImportError:
 
 
 SCRIPT_DIR = ANALYSIS_DIR
-OUTPUT_DIR = SCRIPT_DIR / "outputs"
-FIGURE_DIR = OUTPUT_DIR / "figures"
+OUTPUT_DIR = output_root()
+FIGURE_DIR = output_path('figures')
 
 PALETTE = {"NN": "#2F6C9E", "NP": "#D77A3D"}
 CLASS_PALETTE = {"NN": "#2F6C9E", "NP": "#D77A3D"}
@@ -555,10 +555,10 @@ def plot_summary_panel(ci: pd.DataFrame, results: pd.DataFrame, usage: pd.DataFr
 
 def main() -> None:
     configure_style()
-    ci = pd.read_csv(OUTPUT_DIR / "imbalanced_bootstrap_auc_ci.csv")
-    results = pd.read_csv(OUTPUT_DIR / "imbalanced_bootstrap_results.csv")
-    usage = pd.read_csv(OUTPUT_DIR / "bootstrap_original_fold_union_motif_usage.csv")
-    motifs_vs_stringency = pd.read_csv(OUTPUT_DIR / "discriminative_motifs_vs_stringency_by_class.csv")
+    ci = pd.read_csv(output_path('imbalanced_bootstrap_auc_ci.csv'))
+    results = pd.read_csv(output_path('imbalanced_bootstrap_results.csv'))
+    usage = pd.read_csv(output_path('bootstrap_original_fold_union_motif_usage.csv'))
+    motifs_vs_stringency = pd.read_csv(output_path('discriminative_motifs_vs_stringency_by_class.csv'))
 
     auc_std = (
         results.groupby(["sampled_label", "bootstrap_fraction"], as_index=False, observed=True)

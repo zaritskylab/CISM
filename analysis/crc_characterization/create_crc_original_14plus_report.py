@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import json
@@ -31,7 +31,7 @@ from matplotlib.patches import FancyBboxPatch
 
 ROOT = _REPO_ROOT
 DATA = ROOT / "data/CRC_original_14plusUnidentified_full"
-OUT = ROOT / "analysis/outputs/crc_original_14plus_unidentified"
+OUT = output_path('crc_original_14plus_unidentified')
 PDF = OUT / "CRC_14plusUnidentified_full_analysis_report.pdf"
 
 CLR = "#2D78B7"

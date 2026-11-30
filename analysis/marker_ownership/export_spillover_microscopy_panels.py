@@ -9,7 +9,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 from zipfile import ZipFile
@@ -30,9 +30,9 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Rectangle
 
 ROOT = _REPO_ROOT
-BASE = ROOT/'analysis/outputs/unidentified_spillover_20748339660'
-DATA = Path('/groups/assafza_group/assafza/Datasets/Melanoma')
-HITS = Path('/groups/assafza_group/assafza/Omri/melanoma_motif_instances/20748339660_hits_wide.csv')
+BASE = output_path('unidentified_spillover_20748339660')
+DATA = input_path('melanoma')
+HITS = input_path('motif_instances', '20748339660_hits_wide.csv')
 KEY = ['patient number', 'fov', 'cell_id']
 CHANNELS = ['CD3', 'CD4', 'CD45RO', 'CD8', 'CD56', 'dsDNA', 'CD45', 'CD20', 'CD68', 'CD163', 'Foxp3', 'S100A9-Calprotectin']
 COLORS = {'CD3': (1, .12, .10), 'CD4': (1, .10, .85), 'CD45RO': (0, .9, 1),

@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import input_path, output_path
+
 import json
 import os
 import textwrap
@@ -16,12 +22,12 @@ from matplotlib.backends.backend_pdf import PdfPages
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-RUNTIME_DIR = PROJECT_ROOT / "multi_class" / "runtime"
-REPORT_DIR = PROJECT_ROOT / "multi_class" / "reports"
+RUNTIME_DIR = output_path('multiclass')
+REPORT_DIR = output_path('multiclass_reports')
 FIGURE_DIR = REPORT_DIR / "figures"
 REPORT_MD = REPORT_DIR / "multi_class_melanoma_report.md"
 REPORT_PDF = REPORT_DIR / "multi_class_melanoma_report.pdf"
-PATIENT_CLASS_CSV = PROJECT_ROOT / "melanoma_tutorials" / "pet_data" / "Melanoma" / "patient_class.csv"
+PATIENT_CLASS_CSV = input_path('melanoma_graphs') / "patient_class.csv"
 
 VARIANTS = ["all_classes_keep_tumor", "all_classes_remove_tumor", "without_pp_remove_tumor"]
 METHODS = ["one_vs_all_union", "one_vs_one_union", "one_vs_all_positive_union"]

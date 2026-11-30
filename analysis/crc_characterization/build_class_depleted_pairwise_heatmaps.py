@@ -5,7 +5,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -26,29 +26,13 @@ from cism.helpers import string_base64_pickle
 
 
 DEFAULT_ARTIFACT = (
-    REPO_ROOT
-    / "melanoma_tutorials"
-    / "melanoma_tutorials"
-    / "runtime"
-    / "absent_discriminative_cism_nn_np"
-    / "Melanoma_NN_NP_absent_cism_ready.pkl"
+    output_path('melanoma_tutorials', 'absent_discriminative_cism_nn_np', 'Melanoma_NN_NP_absent_cism_ready.pkl')
 )
 DEFAULT_REPORT = (
-    REPO_ROOT
-    / "melanoma_tutorials"
-    / "melanoma_tutorials"
-    / "runtime"
-    / "absent_discriminative_cism_nn_np"
-    / "class_absent_motifs_90pct"
-    / "class_absent_motifs_90pct.csv"
+    output_path('melanoma_tutorials', 'absent_discriminative_cism_nn_np', 'class_absent_motifs_90pct', 'class_absent_motifs_90pct.csv')
 )
 DEFAULT_OUTPUT_DIR = (
-    REPO_ROOT
-    / "melanoma_tutorials"
-    / "melanoma_tutorials"
-    / "runtime"
-    / "absent_discriminative_cism_nn_np"
-    / "class_depleted_pairwise_heatmaps"
+    output_path('melanoma_tutorials', 'absent_discriminative_cism_nn_np', 'class_depleted_pairwise_heatmaps')
 )
 
 

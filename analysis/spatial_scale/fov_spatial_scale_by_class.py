@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -31,11 +31,11 @@ import pandas as pd
 
 
 REPO_ROOT = _REPO_ROOT
-DEFAULT_GRAPH_DIR = REPO_ROOT / "melanoma_tutorials" / "pet_data" / "Melanoma"
+DEFAULT_GRAPH_DIR = input_path('melanoma_graphs')
 DEFAULT_PATIENT_CLASS_CSV = DEFAULT_GRAPH_DIR / "patient_class.csv"
-DEFAULT_RAW_CENTROIDS_CSV = Path("/groups/assafza_group/assafza/Datasets/Melanoma/mapped_cell_types.csv")
+DEFAULT_RAW_CENTROIDS_CSV = input_path('melanoma', 'mapped_cell_types.csv')
 DEFAULT_OUTPUT_DIR = (
-    REPO_ROOT / "melanoma_tutorials" / "melanoma_tutorials" / "runtime" / "fov_spatial_scale_nn_np"
+    output_path('melanoma_tutorials', 'fov_spatial_scale_nn_np')
 )
 GRAPH_FILE_RE = re.compile(r"Patient_(\d+)_FOVFOV(\d+)\.txt$")
 

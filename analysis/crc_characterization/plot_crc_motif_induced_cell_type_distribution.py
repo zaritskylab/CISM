@@ -6,7 +6,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -29,9 +29,9 @@ from analysis.crc_characterization.plot_crc_motifs_vs_stringency import LegacyRe
 
 
 ROOT = _REPO_ROOT
-DEFAULT_ARTIFACT = Path("/home/omriavit/research/cism_CRC_4.pkl")
-DEFAULT_SELECTED = ROOT / "analysis/outputs/crc_pairwise/selected_motifs.csv"
-DEFAULT_OUTPUT = ROOT / "analysis/outputs/crc_motif_cell_type_distribution"
+DEFAULT_ARTIFACT = input_path('crc_revision', 'cism_CRC_4.pkl')
+DEFAULT_SELECTED = output_path('crc_pairwise', 'selected_motifs.csv')
+DEFAULT_OUTPUT = output_path('crc_motif_cell_type_distribution')
 CELL_TYPES = [
     "Bcell", "CD3T", "CD4T", "CD8T", "DC", "Endothelial", "Fibroblast",
     "Lymphatic", "Macrophage", "Neuron", "Neutrophil", "Plasma", "SMV",

@@ -6,7 +6,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import os
@@ -22,7 +22,7 @@ import pandas as pd
 
 
 ROOT = _REPO_ROOT
-INPUT = ROOT / "analysis/outputs/crc_clr_motif_panels"
+INPUT = output_path('crc_clr_motif_panels')
 OUTPUT = INPUT / "crc_selected_motif_patient_count_facets"
 FACETS = [
     (538983436, "Four-B-cell motif", "#E1C400"),

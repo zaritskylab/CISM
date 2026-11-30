@@ -5,7 +5,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -26,7 +26,7 @@ if str(ROOT) not in sys.path:
 from cism.cism import GetMotifsResult  # noqa: E402
 
 
-BASE = ROOT / "melanoma_tutorials/melanoma_tutorials/runtime/absent_discriminative_cism_nn_np_3node"
+BASE = output_path('melanoma_tutorials', 'absent_discriminative_cism_nn_np_3node')
 GROUP_COLORS = {"NN": "#3979a8", "NP": "#c85058"}
 GROUP_FILLS = {"NN": "#e8f3f9", "NP": "#fbecee"}
 DISPLAY_LABELS = {

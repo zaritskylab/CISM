@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -38,19 +38,8 @@ if str(REPO_ROOT) not in sys.path:
 from cism.helpers import string_base64_pickle
 
 
-DEFAULT_ROOT = (
-    Path("melanoma_tutorials")
-    / "melanoma_tutorials"
-    / "runtime"
-    / "cism_label_permutation_test"
-)
-DEFAULT_ARTIFACT = (
-    Path("melanoma_tutorials")
-    / "melanoma_tutorials"
-    / "runtime"
-    / "serialized"
-    / "Melanoma_cism_ready.pkl"
-)
+DEFAULT_ROOT = output_path('melanoma_tutorials', 'cism_label_permutation_test')
+DEFAULT_ARTIFACT = output_path('melanoma_tutorials', 'serialized', 'Melanoma_cism_ready.pkl')
 VARIANTS = {"optimal": "Optimal stringency", "fixed": "Fixed stringency 0.46"}
 
 

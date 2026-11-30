@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import input_path, output_path, output_root, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -42,23 +42,15 @@ from cism import helpers  # noqa: E402
 
 
 DEFAULT_ARTIFACT_PATH = (
-    REPO_ROOT
-    / "melanoma_tutorials"
-    / "melanoma_tutorials"
-    / "runtime"
-    / "serialized"
-    / "Melanoma_cism_ready.pkl"
+    output_path('melanoma_tutorials', 'serialized', 'Melanoma_cism_ready.pkl')
 )
 DEFAULT_MOTIF_SOURCE_PATH = (
-    REPO_ROOT
-    / "analysis"
-    / "outputs"
-    / "notebook03_selected_discriminative_motifs.csv"
+    output_path('notebook03_selected_discriminative_motifs.csv')
 )
-DEFAULT_RAW_CELLS_CSV = REPO_ROOT / "melanoma_tutorials" / "pet_data" / "Melanoma" / "raw_cells.csv"
-DEFAULT_GRAPH_DIR = REPO_ROOT / "melanoma_tutorials" / "pet_data" / "Melanoma"
+DEFAULT_RAW_CELLS_CSV = input_path('melanoma_graphs', 'raw_cells.csv')
+DEFAULT_GRAPH_DIR = input_path('melanoma_graphs')
 DEFAULT_OUTPUT_DIR = (
-    REPO_ROOT / "melanoma_tutorials" / "melanoma_tutorials" / "runtime" / "motif_density_analysis"
+    output_path('melanoma_tutorials', 'motif_density_analysis')
 )
 TISSUE_STATE_COLORS = {
     "NN": "#5B7DB1",
@@ -267,7 +259,7 @@ def load_raw_cells(args: argparse.Namespace) -> pd.DataFrame:
     if not args.raw_cells_csv.exists():
         raise FileNotFoundError(
             "Raw melanoma centroid table not found. Pass --raw-cells-csv, for example "
-            "/groups/assafza_group/assafza/Datasets/Melanoma/mapped_cell_types.csv"
+            "/path/to/melanoma/mapped_cell_types.csv"
         )
     cells = pd.read_csv(args.raw_cells_csv)
     required = [args.patient_col, args.fov_col, args.cell_id_col, args.x_col, args.y_col, args.cell_type_col]

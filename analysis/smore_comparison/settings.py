@@ -10,8 +10,10 @@ import re
 import numpy as np
 import pandas as pd
 
+from analysis._paths import output_path
+
 SMORE_COMMIT = "580338e5ffd473a011d9f1a658df138a42824417"
-DEFAULT_OUTPUT = Path(__file__).resolve().parents[2] / "analysis/outputs/smore_matched"
+DEFAULT_OUTPUT = output_path('smore_matched')
 MODES = ("sampled", "full")
 CATALOG_COLUMNS = (
     "fov", "motif_number", "log_p_value", "p_value", "significant",

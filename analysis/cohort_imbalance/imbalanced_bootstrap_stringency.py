@@ -15,7 +15,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_root, output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -46,14 +46,9 @@ from cism.motif_selection import build_patient_motif_matrix  # noqa: E402
 
 
 DEFAULT_ARTIFACT_PATH = (
-    REPO_ROOT
-    / "melanoma_tutorials"
-    / "melanoma_tutorials"
-    / "runtime"
-    / "serialized"
-    / "Melanoma_cism_ready.pkl"
+    output_path('melanoma_tutorials', 'serialized', 'Melanoma_cism_ready.pkl')
 )
-DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "outputs"
+DEFAULT_OUTPUT_DIR = output_root()
 
 
 def build_framework_random_forest(random_state: int) -> RandomForestClassifier:

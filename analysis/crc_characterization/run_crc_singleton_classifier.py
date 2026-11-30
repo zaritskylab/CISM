@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, input_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -29,8 +29,8 @@ from sklearn.model_selection import LeaveOneOut
 
 
 ROOT = _REPO_ROOT
-DEFAULT_DATA = Path("/groups/assafza_group/assafza/Datasets/CRC")
-DEFAULT_OUTPUT = ROOT / "analysis/outputs/crc_singleton_classifier"
+DEFAULT_DATA = input_path('crc')
+DEFAULT_OUTPUT = output_path('crc_singleton_classifier')
 
 
 def load_patient_features(data_dir: Path) -> tuple[pd.DataFrame, pd.Series]:

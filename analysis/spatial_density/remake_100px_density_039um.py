@@ -7,7 +7,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import os
@@ -27,9 +27,9 @@ from scipy.stats import mannwhitneyu, ttest_ind
 
 
 ROOT = Path(__file__).resolve().parents[2]
-TISSUE_CSV = ROOT / "analysis/reports/tissue_density_patient_50um/nonempty_patch_density.csv"
-MOTIF_DIR = ROOT / "analysis/reports/motif_density_edge_corrected"
-OUTPUT_DIR = ROOT / "analysis/reports/density_100px_039um"
+TISSUE_CSV = output_path('reports', 'tissue_density_patient_50um', 'nonempty_patch_density.csv')
+MOTIF_DIR = output_path('reports', 'motif_density_edge_corrected')
+OUTPUT_DIR = output_path('reports', 'density_100px_039um')
 OLD_MICRONS_PER_PIXEL = 0.5
 NEW_MICRONS_PER_PIXEL = 0.39
 RADIUS_PIXELS = 100

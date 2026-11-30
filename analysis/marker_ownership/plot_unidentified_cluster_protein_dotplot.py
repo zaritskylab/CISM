@@ -12,7 +12,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, output_root, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 import argparse
@@ -26,13 +26,13 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 ROOT=_REPO_ROOT
-OUT=ROOT/'analysis/outputs/unidentified_cluster_protein_dotplot'
+OUT=output_path('unidentified_cluster_protein_dotplot')
 KEY=['patient number','fov','cell_id']
 CHANNEL_GROUPS=[(['CD31','MECA-79'],'#00a64a'),(['CD11c','HLA-DR-DP-DQ'],'#db2729'),(['dsDNA'],'#315fc4')]
 
 
 def create(scaling):
-    source=ROOT/'analysis/outputs'/('unidentified_neighbor_enrichment_minmax' if scaling=='minmax' else 'unidentified_neighbor_enrichment')
+    source=output_root()/('unidentified_neighbor_enrichment_minmax' if scaling=='minmax' else 'unidentified_neighbor_enrichment')
     centroid_path=source/('cluster_centroids_minmax.csv' if scaling=='minmax' else 'cluster_centroids_standardized.csv')
     assignment_path=source/'cell_cluster_assignments.csv'
     metadata=json.loads((source/'run_metadata.json').read_text())

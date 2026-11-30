@@ -13,7 +13,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import argparse
@@ -61,31 +61,14 @@ PROJECT_ROOT = SCRIPT_DIR.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 DEFAULT_FANMOD_DIR = (
-    PROJECT_ROOT
-    / "multi_class"
-    / "runtime"
-    / "all_classes_remove_tumor"
-    / "fanmod_output"
-    / "all_classes_remove_tumor"
-    / "4"
+    output_path('multiclass', 'all_classes_remove_tumor', 'fanmod_output', 'all_classes_remove_tumor', '4')
 )
 DEFAULT_PATIENT_CLASS = (
-    PROJECT_ROOT
-    / "multi_class"
-    / "runtime"
-    / "all_classes_remove_tumor"
-    / "prepared_datasets"
-    / "all_classes_remove_tumor"
-    / "patient_class.csv"
+    output_path('multiclass', 'all_classes_remove_tumor', 'prepared_datasets', 'all_classes_remove_tumor', 'patient_class.csv')
 )
-DEFAULT_OUTPUT_DIR = SCRIPT_DIR / "outputs" / "fanmod_patient_motif_clustering_NN_NP"
+DEFAULT_OUTPUT_DIR = output_path('fanmod_patient_motif_clustering_NN_NP')
 DEFAULT_MELANOMA_SERIALIZED_ARTIFACT = (
-    PROJECT_ROOT
-    / "melanoma_tutorials"
-    / "melanoma_tutorials"
-    / "runtime"
-    / "serialized"
-    / "Melanoma_cism_ready.pkl"
+    output_path('melanoma_tutorials', 'serialized', 'Melanoma_cism_ready.pkl')
 )
 RANDOM_STATE = 0
 CLASS_PALETTE = {"NN": "#2F6C9E", "NP": "#D77A3D", "PN": "#5B8E4D", "PP": "#8B5FA5"}

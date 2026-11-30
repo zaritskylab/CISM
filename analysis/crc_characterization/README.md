@@ -2,7 +2,7 @@
 
 CRC cell types, motif composition, pairwise interactions, and singleton controls.
 
-Run commands from the repository root. Data and generated results are not included.
+Configure `crc` and `crc_revision` using the shared [input guide](../INPUTS.md). Data and generated results are not included. The historical 35-region / 17-class inputs and alternative 140-region reconstruction are separate analysis routes.
 
 - [CRC_DATA_PROVENANCE.md](CRC_DATA_PROVENANCE.md)
 - [build_class_depleted_pairwise_heatmaps.py](build_class_depleted_pairwise_heatmaps.py)

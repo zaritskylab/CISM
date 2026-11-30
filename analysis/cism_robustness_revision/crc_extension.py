@@ -4,6 +4,12 @@
 Reserve RNG draws for earlier thresholds without refitting those forests; this
 reproduces the fixed-0.55 portion of the complete historical grid search.
 """
+
+if __package__ in (None, ""):
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
+from analysis._paths import output_path, input_path
 import os
 for k in ['OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS']:os.environ[k]='1'
 from concurrent.futures import ProcessPoolExecutor
@@ -19,9 +25,9 @@ sys.path.insert(0,str(ROOT/'analysis'))
 from analysis.permutation_controls import crc_label_permutation as crc
 
 DEST=OUT/'crc'
-ARTIFACT='/home/omriavit/research/cism_CRC_4.pkl'
-LABELS='/groups/assafza_group/assafza/Datasets/CRC/CRC_patient_class.csv'
-BASE=ROOT/'analysis/outputs/crc_label_permutation_historical/original'
+ARTIFACT=str(input_path('crc_revision', 'cism_CRC_4.pkl'))
+LABELS=str(input_path('crc', 'CRC_patient_class.csv'))
+BASE=output_path('crc_label_permutation_historical', 'original')
 
 def prepare():
     DEST.mkdir(exist_ok=True)

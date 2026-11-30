@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import json
@@ -22,7 +22,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 
 
 REPO_ROOT = _REPO_ROOT
-RUNTIME = REPO_ROOT / "melanoma_tutorials" / "melanoma_tutorials" / "runtime"
+RUNTIME = output_path('melanoma_tutorials')
 SPLIT_DIR = RUNTIME / "split_fov_scale_experiment"
 REPORT_DIR = SPLIT_DIR / "final_compiled_report"
 

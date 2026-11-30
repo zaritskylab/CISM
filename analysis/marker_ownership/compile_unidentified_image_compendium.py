@@ -5,7 +5,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import output_path, output_root, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 from pathlib import Path
 import gc
@@ -25,11 +25,11 @@ from analysis.marker_ownership import export_marker_focused_motif_figure as focu
 from analysis.marker_ownership import export_compact_motif_figure as compact
 
 ROOT=_REPO_ROOT
-OUTPUTS=ROOT/'analysis/outputs'
-OUT=OUTPUTS/'unidentified_cells_image_compendium'
-ORIGINAL=OUTPUTS/'unidentified_spillover_20748339660/paper_style_examples'
-FOUR=OUTPUTS/'unidentified_motif_I_IV_examples'
-MECA=OUTPUTS/'meca79_motif_I_II'
+OUTPUTS=output_root()
+OUT=output_path('unidentified_cells_image_compendium')
+ORIGINAL=output_path('unidentified_spillover_20748339660', 'paper_style_examples')
+FOUR=output_path('unidentified_motif_I_IV_examples')
+MECA=output_path('meca79_motif_I_II')
 EXTRA=OUT/'supplementary_images'
 
 
@@ -139,7 +139,7 @@ def main():
             else:
                 section='Appendix: individual-cell microscopy sheets'
                 title=f'Request: inspect an individual unidentified-cell example — {stem}'
-                request='Expanded individual-cell view accompanying the earlier montage. Source set: '+str(path.parent.relative_to(OUTPUTS))+'.'
+                request='Expanded individual-cell view accompanying the earlier montage. Source set: '+str(path.parent.resolve())+'.'
             add(path,title,request,section)
     add(EXTRA/'HEV_DC_layout_before_replacement_no_outlines.png',
         'Request: inspect the earlier HEV/DC layout without focal outlines',
@@ -183,7 +183,7 @@ def main():
             fig.text(.04,.932,textwrap.fill(entry['title'],width),fontsize=13,weight='bold',va='top')
             fig.text(.04,.865,textwrap.fill(entry['request'],145 if landscape else 103),fontsize=8.5,va='top',linespacing=1.4)
             ax=fig.add_axes([.025,.065,.95,.72]);ax.imshow(pixels,interpolation='nearest');ax.axis('off')
-            fig.text(.04,.025,str(path.relative_to(ROOT)),fontsize=5.3,color='#666666')
+            fig.text(.04,.025,str(path.resolve()),fontsize=5.3,color='#666666')
             fig.text(.96,.025,f'{i} / {len(entries)+1}',fontsize=8,ha='right')
             pdf.savefig(fig,dpi=240);plt.close(fig)
             manifest.append(dict(page=i,section=entry['section'],title=entry['title'],request=entry['request'],

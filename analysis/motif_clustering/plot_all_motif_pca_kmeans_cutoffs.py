@@ -8,7 +8,7 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
+from analysis._paths import input_path, output_path, ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
 import json
@@ -34,8 +34,8 @@ from sklearn.preprocessing import StandardScaler
 
 
 ROOT = ANALYSIS_DIR
-INPUT_DIR = ROOT / "outputs" / "fanmod_patient_motif_clustering_NN_NP_tutorial_artifact_all_motifs"
-LABELS_CSV = ROOT.parent / "melanoma_tutorials" / "pet_data" / "Melanoma" / "patient_class.csv"
+INPUT_DIR = output_path('fanmod_patient_motif_clustering_NN_NP_tutorial_artifact_all_motifs')
+LABELS_CSV = input_path('melanoma_graphs', 'patient_class.csv')
 OUTPUT_DIR = INPUT_DIR / "pca_cutoff_review"
 CLASS_COLORS = {"NN": "#2F6C9E", "NP": "#D77A3D"}
 GREY = "#879196"
