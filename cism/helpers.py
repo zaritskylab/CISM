@@ -118,12 +118,43 @@ def parse_leda(lines: list[str]) -> nx.Graph:
     return graph
 
 
+def infer_p_value_direction(freq: str, mean_freq: str) -> str:
+    try:
+        freq_value = float(freq)
+        mean_value = float(mean_freq)
+    except (TypeError, ValueError):
+        return "neutral"
+    if np.isnan(freq_value) or np.isnan(mean_value) or freq_value == mean_value:
+        return "neutral"
+    if freq_value > mean_value:
+        return "proliferation"
+    return "absence"
+
+
 def parse_csv(filepath: str, patient_num: int, fov: str) -> pd.DataFrame:
     print(f'parse csv: {filepath} patient_num: {patient_num}, FOV: {fov}')
     df = pd.DataFrame()
     f = open(filepath, "r")
     line = f.readline()
     while not line.endswith('motifs were found.\n'):
+        if line == "":
+            f.close()
+            return pd.DataFrame(
+                columns=[
+                    "ID",
+                    "Patient",
+                    "FOV",
+                    "Freq",
+                    "Count",
+                    "Mean_Freq",
+                    "STD",
+                    "z_score",
+                    "p_value",
+                    "p_value_direction",
+                    "hash",
+                    "motif",
+                ]
+            )
         line = f.readline()
 
     total = line.split(' ')[0]
@@ -143,6 +174,7 @@ def parse_csv(filepath: str, patient_num: int, fov: str) -> pd.DataFrame:
     std_list = []
     z_score_list = []
     p_value_list = []
+    p_value_direction_list = []
     hash_list = []
     motif_list = []
     while 1:
@@ -152,7 +184,16 @@ def parse_csv(filepath: str, patient_num: int, fov: str) -> pd.DataFrame:
             break
 
         # line with result
-        sample_id, freq, count, mean_freq, std, z_score, p_value = line.strip().split(',')
+        fields = line.strip().split(',')
+        if len(fields) not in (7, 8):
+            # FANMOD may append trailing summary/progress lines after the last
+            # motif block. Those lines are not motif records.
+            break
+        if len(fields) == 7:
+            sample_id, freq, count, mean_freq, std, z_score, p_value = fields
+            p_value_direction = infer_p_value_direction(freq, mean_freq)
+        else:
+            sample_id, freq, count, mean_freq, std, z_score, p_value, p_value_direction = fields
 
         leda_instance_lines = []
         while not line.startswith('#+leda'):
@@ -173,6 +214,7 @@ def parse_csv(filepath: str, patient_num: int, fov: str) -> pd.DataFrame:
         std_list.append(std)
         z_score_list.append(z_score if z_score != "undefined" else pd.NA)
         p_value_list.append(p_value)
+        p_value_direction_list.append(p_value_direction)
         hash_list.append(nx.weisfeiler_lehman_graph_hash(graph, node_attr='type'))
         motif_list.append(graph)
 
@@ -192,6 +234,7 @@ def parse_csv(filepath: str, patient_num: int, fov: str) -> pd.DataFrame:
         'STD': std_list,
         'z_score': z_score_list,
         'p_value': p_value_list,
+        'p_value_direction': p_value_direction_list,
         'hash': hash_list,
         'motif': motif_list})],
         ignore_index=True)
@@ -205,6 +248,25 @@ def pickle_base64_stringify(obj):
 
 def string_base64_pickle(obj):
     return pickle.loads(base64.b64decode(obj.encode()))
+
+
+def fanmod_output_is_complete(result_file: str, max_header_lines: int = 200) -> bool:
+    """Return True when a FANMOD output file finished enumeration.
+
+    FANMOD writes its run header first and the 'N motifs were found.' line
+    (line ~28) only after enumeration ends, so a run killed mid-way (e.g. a
+    scheduler timeout) leaves a header-only file without that line. Checking
+    for it, rather than for a minimum file size, re-runs partial outputs
+    without re-running small but complete ones.
+    """
+    try:
+        with open(result_file, "r") as f:
+            for _, line in zip(range(max_header_lines), f):
+                if line.endswith("motifs were found.\n"):
+                    return True
+    except OSError:
+        return False
+    return False
 
 
 def analyze_file(
@@ -232,7 +294,7 @@ def analyze_file(
 
     pathlib.Path(output_dir + '/' + str(motif_size) + '/').mkdir(exist_ok=True, parents=True)
     result_file = output_dir + '/' + str(motif_size) + '/' + patient_num + '_' + fov + '.csv'
-    if not pathlib.Path(result_file).exists() or force_run_fanmod or pathlib.Path(result_file).stat().st_size < 2048:
+    if force_run_fanmod or not fanmod_output_is_complete(result_file):
         if not run_fanmod(FANMOD_exe=FANMOD_exe,
                           FANMOD_path=FANMOD_path,
                           iterations=iterations,
@@ -267,6 +329,16 @@ def analyze_file(
     we cleanup those result since they are not significant.
     '''
     df = df[~df['Mean_Freq'].isna()]
+    if 'p_value_direction' not in df.columns:
+        # parse caches written before p_value_direction existed; vectorized
+        # equivalent of infer_p_value_direction (also safe on an empty frame)
+        freq_values = pd.to_numeric(df['Freq'], errors='coerce')
+        mean_values = pd.to_numeric(df['Mean_Freq'], errors='coerce')
+        df['p_value_direction'] = np.select(
+            [freq_values > mean_values, freq_values < mean_values],
+            ['proliferation', 'absence'],
+            default='neutral',
+        )
 
     df['ID'] = df.ID.astype('int64')
     df['Patient'] = df.Patient.astype('int64')
