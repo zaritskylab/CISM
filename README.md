@@ -17,17 +17,25 @@ Use this table to find the code for each paper-revision analysis. Each topic fol
 | Cohort imbalance | Patient-class imbalance, bootstrap stringency selection, and stability of motif unions across folds. | [analysis/cohort_imbalance/](analysis/cohort_imbalance/) |
 | CosMx dataset preparation | cSCC and HNSCC metadata preparation, RNA subtype reconstruction, screening subsets, and CISM pipeline code. | [analysis/cosmx_preparation/](analysis/cosmx_preparation/) |
 | CRC characterization | Cell-type frequencies and hierarchy, motif composition, pairwise interactions, original-label reconstruction, and singleton classifier controls. | [analysis/crc_characterization/](analysis/crc_characterization/) |
-| Marker ownership and unidentified cells | Marker attribution, spillover, unidentified-cell neighborhood enrichment, HEV/mECA79 motif examples, and microscopy figure code. | [analysis/marker_ownership/](analysis/marker_ownership/) |
+| Marker ownership, unidentified cells and macrophage subtypes | Marker attribution, spillover, unidentified-cell neighborhood enrichment, original macrophage-subtype enrichment, and microscopy figure code. | [analysis/marker_ownership/](analysis/marker_ownership/) |
 | Melanoma characterization | Motif prevalence, instance distances and scores, fixed-stringency analyses, and supplementary-table preparation. | [analysis/melanoma_characterization/](analysis/melanoma_characterization/) |
 | Patient motif clustering | FANMOD patient-motif clustering, PCA, k-means, disease-state associations, and cluster figure code. | [analysis/motif_clustering/](analysis/motif_clustering/) |
 | Noise robustness | FANMOD perturbation and retrial comparisons, motif-induced cell/pair distributions, and robustness summaries. | [analysis/noise_robustness/](analysis/noise_robustness/) |
 | Patient-level composition and interactions | Patient-level cell-type composition and interaction tests, hierarchical spatial null models, and independent validation. | [analysis/patient_level_validation/](analysis/patient_level_validation/) |
 | Patient-label permutation controls | CRC, TNBC, and melanoma permutation tests, matched classifier evaluation, aggregation, and control figures. | [analysis/permutation_controls/](analysis/permutation_controls/) |
 | SMORE comparison | Latest matched-cohort SMORE pipeline: explicit 10% and full-path modes, GPU/CPU execution, input preparation, and LOOCV evaluation. | [analysis/smore_comparison/](analysis/smore_comparison/) |
-| Spatial and tissue density | Motif density, tissue density, edge correction, nearest-neighbor comparisons, and spatial point-null sensitivity. | [analysis/spatial_density/](analysis/spatial_density/) |
+| Spatial and tissue density | S18 alpha-shape tumor removal and patient density, motif density, edge correction, and spatial point-null sensitivity. | [analysis/spatial_density/](analysis/spatial_density/) |
 | Field-of-view scale and resolution | Cropped and split FOV experiments, cell counts, spatial resolution, stringency, and motif retention. | [analysis/spatial_scale/](analysis/spatial_scale/) |
 | Multiclass melanoma classification | One-vs-one and one-vs-all confidence stacking, motif panels, cohort variants, and evaluation. | [multi_class/](multi_class/) |
 | Graph neural network comparison | Graph data preparation, GCN classification, and explanation code. | [GCN/](GCN/) |
+
+Two final-figure workflows have standalone inputs, dependencies and usage recipes:
+
+- [S18 tumor removal and patient-level density](analysis/spatial_density/README-s18.md).
+- [Macrophage subtype enrichment](analysis/marker_ownership/README-macrophage.md).
+
+Both accept explicit source paths and write generated artifacts outside the
+tracked source. They do not require historical executed notebook outputs.
 
 ### Notebooks and tutorials
 

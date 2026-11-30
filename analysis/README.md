@@ -2,6 +2,11 @@
 
 This directory groups the revision analysis code by scientific topic. Only source code, cleared notebooks, requirements, and usage documentation are included. Input datasets, serialized CISM objects, caches, intermediate tables, generated plots, and reports remain external. Shell scripts and scheduler launchers are excluded.
 
+Standalone final-figure workflows:
+
+- [S18 alpha-shape tumor removal and patient-level density](spatial_density/README-s18.md).
+- [Macrophage subtype enrichment using original annotations](marker_ownership/README-macrophage.md).
+
 Run Python modules from the repository root, for example:
 
 ```bash
@@ -45,3 +50,8 @@ Direct script execution is also supported. Existing output locations under `anal
 ## Validation
 
 Install the project dependencies from `requirements.txt`, plus `pytest` for regression tests, then run `python -m pytest tests`. Additional noise-analysis dependencies are listed in [noise_robustness/requirements-motif-noise.txt](noise_robustness/requirements-motif-noise.txt). Raw-data and historical-artifact checks require the separately stored source data.
+
+The S18 workflow and its geometry tests require Shapely 2 or newer; install
+[spatial_density/requirements-s18.txt](spatial_density/requirements-s18.txt).
+The standalone macrophage workflow needs only the packages in
+[marker_ownership/requirements-macrophage.txt](marker_ownership/requirements-macrophage.txt).

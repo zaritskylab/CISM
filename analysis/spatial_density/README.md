@@ -2,6 +2,10 @@
 
 Motif density, tissue density, and spatial point-null sensitivity.
 
+For S18, use the standalone [tumor-removal density workflow](README-s18.md):
+[pn_tumor_removal_density.py](pn_tumor_removal_density.py). It accepts raw cells
+and uses explicit FOV-then-patient averaging with a single pixel calibration.
+
 Run commands from the repository root. Data and generated results are not included.
 
 - [generate_edge_corrected_motif_density.py](generate_edge_corrected_motif_density.py)
