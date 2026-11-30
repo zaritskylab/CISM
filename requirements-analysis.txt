@@ -1,0 +1,2 @@
+# Install from a checkout; includes core requirements and analysis extras.
+-e .[analysis]

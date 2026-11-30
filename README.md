@@ -56,18 +56,23 @@ This branch includes code, usage documentation, and notebooks with saved outputs
 
 ### Installation and Dependencies
 
+See [INSTALL.md](INSTALL.md) for core/analysis dependency choices, optional
+extras, FANMOD platform requirements and installed-module usage.
+
 #### Prerequisite
 
-1. Python 3.9
+1. Python 3.9 or newer
 2. FANMOD+ binary (https://github.com/zaritskylab/FANMODPlus)
 
 #### Prepare virtual environment
 
-1. python3 -m venv venv
-2. activate venv (windows: venv\Scripts\activate, linux:source venv/bin/activate)
-3. python3 -m pip install requests
-4. python3 -m pip install -r requirements.txt
-5. python3 -m pip install -e .
+```bash
+python3 -m venv .venv
+# Activate: source .venv/bin/activate (Windows: .venv\Scripts\activate)
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install -e ".[analysis,dev]"
+python -m pytest tests
+```
 
 ### 3-step pipeline
 The package now exposes the workflow as:

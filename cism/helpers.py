@@ -1,7 +1,6 @@
 import base64
 import pickle
 from pathlib import Path
-import shlex
 
 from tqdm.autonotebook import tqdm
 import subprocess
@@ -49,8 +48,13 @@ def run_fanmod(
         patient_num: str) -> bool:
     try:
         Path(output_dir).mkdir(parents=True, exist_ok=True)
-        print(f"{FANMOD_path}/{FANMOD_exe} -i {raw_data_folder}/{file} -o {output_dir}/{patient_num}.csv -r {iterations} -s {motif_size} --colored_vertcies")
-        process = subprocess.Popen(shlex.split(f"{FANMOD_path}/{FANMOD_exe} -i {raw_data_folder}/{file} -o {output_dir}/{patient_num}.csv -r {iterations} -s {motif_size} --colored_vertcies -d"))
+        command = [str(Path(FANMOD_path) / FANMOD_exe),
+                   "-i", str(Path(raw_data_folder) / file),
+                   "-o", str(Path(output_dir) / f"{patient_num}.csv"),
+                   "-r", str(iterations), "-s", str(motif_size),
+                   "--colored_vertcies", "-d"]
+        print(f"Running FANMOD+: {command!r}")
+        process = subprocess.Popen(command)
         process.communicate()
         if process.returncode != 0:
             raise Exception("error occurs while trying to run fanmod+")

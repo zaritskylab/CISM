@@ -49,7 +49,10 @@ Direct script execution is also supported. Existing output locations under `anal
 
 ## Validation
 
-Install the project dependencies from `requirements.txt`, plus `pytest` for regression tests, then run `python -m pytest tests`. Additional noise-analysis dependencies are listed in [noise_robustness/requirements-motif-noise.txt](noise_robustness/requirements-motif-noise.txt). Raw-data and historical-artifact checks require the separately stored source data.
+Install with `python -m pip install -e ".[analysis,dev]"` from the checkout
+root, then run `python -m pytest tests`. Optional UMAP and notebook dependencies
+are documented in [INSTALL.md](../INSTALL.md). Raw-data and historical-artifact
+checks require separately stored source data.
 
 The S18 workflow and its geometry tests require Shapely 2 or newer; install
 [spatial_density/requirements-s18.txt](spatial_density/requirements-s18.txt).

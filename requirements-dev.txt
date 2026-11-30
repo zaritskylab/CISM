@@ -1,0 +1,2 @@
+# Regression tests, including analysis workflows.
+-e .[analysis,dev]
