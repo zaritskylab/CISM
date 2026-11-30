@@ -19,6 +19,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import LogLocator, NullFormatter, ScalarFormatter
 import numpy as np
 import pandas as pd
 
@@ -39,6 +40,11 @@ def main() -> None:
     parser.add_argument("--selected", type=Path, default=DEFAULT_SELECTED)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--color-mode", choices=("muted", "all"), default="muted")
+    parser.add_argument("--y-scale", choices=("linear", "log"), default="linear")
+    parser.add_argument("--tight-x", action="store_true",
+                        help="Limit the patient-count axis to the observed range")
+    parser.add_argument("--x-jitter", type=float, default=0,
+                        help="Maximum deterministic horizontal offset within each patient count")
     parser.add_argument("--output-stem", default="panel_C_CLR_motif_scatter_color_matched")
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -71,25 +77,52 @@ def main() -> None:
         colors = [SELECTED_COLORS.get(int(motif_id), "#A9ADB3")
                   for motif_id in summary["ID"]]
 
+    if args.x_jitter < 0 or args.x_jitter >= .5:
+        raise ValueError("--x-jitter must be at least 0 and less than 0.5")
+    summary["plot_patient_count"] = summary["patient_count"].astype(float)
+    if args.x_jitter:
+        for _, indices in summary.groupby("patient_count", sort=True).groups.items():
+            ordered = summary.loc[indices].sort_values(["average_count", "ID"]).index
+            offsets = (np.linspace(-args.x_jitter, args.x_jitter, len(ordered))
+                       if len(ordered) > 1 else np.array([0.0]))
+            summary.loc[ordered, "plot_patient_count"] += offsets
+
     with plt.rc_context({"font.family": "DejaVu Sans", "pdf.fonttype": 42,
                          "svg.fonttype": "none"}):
-        fig, ax = plt.subplots(figsize=(4.2, 3.35))
-        ax.scatter(summary["patient_count"], summary["average_count"],
-                   c=colors, s=24, edgecolors="white", linewidths=.45,
+        fig, ax = plt.subplots(figsize=(5.2, 4.15) if args.y_scale == "log" else (4.2, 3.35))
+        ax.scatter(summary["plot_patient_count"], summary["average_count"],
+                   c=colors, s=34 if args.y_scale == "log" else 24,
+                   edgecolors="white", linewidths=.5,
                    alpha=.9, zorder=3)
         for motif_id in SELECTED_COLORS:
             highlighted = summary.loc[summary["ID"].eq(motif_id)]
             if len(highlighted) != 1:
                 raise ValueError(f"Expected one row for motif {motif_id}, found {len(highlighted)}")
-            ax.scatter(highlighted["patient_count"], highlighted["average_count"],
+            ax.scatter(highlighted["plot_patient_count"], highlighted["average_count"],
                        s=135, marker="s", facecolors="none", edgecolors="black",
                        linewidths=.9, linestyles=(0, (2.2, 2.2)), zorder=4)
 
         ax.set_xlabel("Patient count", fontsize=11)
-        ax.set_ylabel("Average count", fontsize=11)
-        ax.set_xlim(0, 17.5)
-        ax.set_ylim(0, max(600, float(summary["average_count"].max()) * 1.08))
-        ax.set_xticks([0, 5, 10, 15])
+        if args.y_scale == "log":
+            ax.set_yscale("log")
+            ax.set_ylabel("Average count (log scale)", fontsize=11)
+            ax.set_ylim(max(.8, float(summary["average_count"].min()) * .72),
+                        float(summary["average_count"].max()) * 1.35)
+            ax.yaxis.set_major_locator(LogLocator(base=10))
+            ax.yaxis.set_major_formatter(ScalarFormatter())
+            ax.yaxis.set_minor_locator(LogLocator(base=10, subs=np.arange(2, 10) * .1))
+            ax.yaxis.set_minor_formatter(NullFormatter())
+        else:
+            ax.set_ylabel("Average count", fontsize=11)
+            ax.set_ylim(0, max(600, float(summary["average_count"].max()) * 1.08))
+        if args.tight_x:
+            xmin = int(summary["patient_count"].min())
+            xmax = int(summary["patient_count"].max())
+            ax.set_xlim(xmin - .65, xmax + .65)
+            ax.set_xticks(np.arange(xmin, xmax + 1))
+        else:
+            ax.set_xlim(0, 17.5)
+            ax.set_xticks([0, 5, 10, 15])
         ax.tick_params(axis="both", length=0, labelsize=9, colors="#555555")
         ax.spines[["top", "right", "left", "bottom"]].set_visible(False)
         ax.grid(False)
@@ -111,6 +144,10 @@ def main() -> None:
         "highlighted_motifs": list(SELECTED_COLORS),
         "highlight_colors": {str(k): v for k, v in SELECTED_COLORS.items()},
         "other_point_colors": args.color_mode,
+        "y_scale": args.y_scale,
+        "x_axis": "Observed patient-count range" if args.tight_x else "0 to 17.5",
+        "x_jitter": args.x_jitter,
+        "jitter_note": "Display only; source patient_count values remain integers",
         "highlight": "Dashed black squares; no text labels",
         "counts_source": str(args.counts),
         "selected_motifs_source": str(args.selected),

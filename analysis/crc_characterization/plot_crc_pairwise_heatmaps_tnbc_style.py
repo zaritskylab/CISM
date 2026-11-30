@@ -9,6 +9,7 @@ if __package__ in (None, ""):
 from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
 
 
+import argparse
 import os
 from pathlib import Path
 
@@ -82,17 +83,19 @@ def render(show_numbers: bool) -> None:
 
     with plt.rc_context({"font.family": "DejaVu Sans", "pdf.fonttype": 42,
                          "svg.fonttype": "none"}):
-        fig = plt.figure(figsize=(12, 9.4))
+        # Keep a dedicated spacer between the CLR colorbar and the DII y labels.
+        # Without it, the blue colorbar numbers and cell-type names collide.
+        fig = plt.figure(figsize=(14.0, 10.4))
         grid = fig.add_gridspec(
-            2, 4, width_ratios=(1, 0.045, 1, 0.045),
-            left=0.075, right=0.965, bottom=0.075, top=0.965,
-            wspace=0.14, hspace=0.30,
+            2, 5, width_ratios=(1, 0.042, 0.24, 1, 0.042),
+            left=0.06, right=0.965, bottom=0.075, top=0.965,
+            wspace=0.06, hspace=0.38,
         )
 
         for row_index, kind in enumerate(ROWS):
             vmax = max(matrices[(kind, group)].max() for group in GROUPS)
             for group_index, group in enumerate(GROUPS):
-                heat_col = group_index * 2
+                heat_col = 0 if group == "CLR" else 3
                 ax = fig.add_subplot(grid[row_index, heat_col])
                 cax = fig.add_subplot(grid[row_index, heat_col + 1])
                 image = draw_heatmap(ax, matrices[(kind, group)], group, vmax,
@@ -115,8 +118,14 @@ def render(show_numbers: bool) -> None:
 
 
 def main() -> None:
-    render(show_numbers=True)
-    render(show_numbers=False)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", choices=("both", "with-numbers", "without-numbers"),
+                        default="both")
+    args = parser.parse_args()
+    if args.version in ("both", "with-numbers"):
+        render(show_numbers=True)
+    if args.version in ("both", "without-numbers"):
+        render(show_numbers=False)
 
 
 if __name__ == "__main__":
