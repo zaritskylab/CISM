@@ -1,1 +1,1 @@
-"""Matched SMORE/CISM comparisons, cohort preparation, timing, and audits."""
+"""Latest matched-cohort SMORE pipeline with 10% and full-path modes."""

@@ -81,3 +81,9 @@ fanmod_cache/
 # Shell and scheduler launchers are intentionally omitted
 *.sh
 *.sbatch
+
+# Locally compiled MATLAB extensions
+*.mexa64
+*.mexw64
+*.mexmaca64
+*.mexmaci64

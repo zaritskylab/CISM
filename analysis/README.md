@@ -27,7 +27,7 @@ Direct script execution is also supported. Existing output locations under `anal
 | Noise robustness | [noise_robustness/](noise_robustness/) |
 | Patient level validation | [patient_level_validation/](patient_level_validation/) |
 | Permutation controls | [permutation_controls/](permutation_controls/) |
-| SMORE comparison | [smore_comparison/](smore_comparison/) |
+| SMORE: 10% and full paths | [smore_comparison/](smore_comparison/) |
 | Spatial density | [spatial_density/](spatial_density/) |
 | Spatial scale | [spatial_scale/](spatial_scale/) |
 

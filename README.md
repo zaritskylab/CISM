@@ -23,7 +23,7 @@ Use this table to find the code for each paper-revision analysis. Each topic fol
 | Noise robustness | FANMOD perturbation and retrial comparisons, motif-induced cell/pair distributions, and robustness summaries. | [analysis/noise_robustness/](analysis/noise_robustness/) |
 | Patient-level composition and interactions | Patient-level cell-type composition and interaction tests, hierarchical spatial null models, and independent validation. | [analysis/patient_level_validation/](analysis/patient_level_validation/) |
 | Patient-label permutation controls | CRC, TNBC, and melanoma permutation tests, matched classifier evaluation, aggregation, and control figures. | [analysis/permutation_controls/](analysis/permutation_controls/) |
-| SMORE comparison | Matched SMORE/CISM cohorts and evaluation, MATLAB compatibility code, timing, result audits, and comparison figures. | [analysis/smore_comparison/](analysis/smore_comparison/) |
+| SMORE comparison | Latest matched-cohort SMORE pipeline: explicit 10% and full-path modes, GPU/CPU execution, input preparation, and LOOCV evaluation. | [analysis/smore_comparison/](analysis/smore_comparison/) |
 | Spatial and tissue density | Motif density, tissue density, edge correction, nearest-neighbor comparisons, and spatial point-null sensitivity. | [analysis/spatial_density/](analysis/spatial_density/) |
 | Field-of-view scale and resolution | Cropped and split FOV experiments, cell counts, spatial resolution, stringency, and motif retention. | [analysis/spatial_scale/](analysis/spatial_scale/) |
 | Multiclass melanoma classification | One-vs-one and one-vs-all confidence stacking, motif panels, cohort variants, and evaluation. | [multi_class/](multi_class/) |
