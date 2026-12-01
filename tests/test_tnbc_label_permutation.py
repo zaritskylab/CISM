@@ -6,7 +6,7 @@ import numpy as np
 from sklearn.metrics import roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'analysis'))
-from analysis.permutation_controls import tnbc_label_permutation as tnbc
+from analysis.cism_robustness_revision import tnbc_label_permutation as tnbc
 
 
 class TNBCInputsTest(unittest.TestCase):

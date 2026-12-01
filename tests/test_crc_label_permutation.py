@@ -10,7 +10,7 @@ import pandas as pd
 import unittest
 
 spec = importlib.util.spec_from_file_location(
-    'crc_permutation', Path(__file__).resolve().parents[1] / 'analysis/permutation_controls/crc_label_permutation.py')
+    'crc_permutation', Path(__file__).resolve().parents[1] / 'analysis/cism_robustness_revision/crc_label_permutation.py')
 crc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(crc)
 
