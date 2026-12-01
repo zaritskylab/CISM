@@ -5,7 +5,7 @@ The selection is CISM's hard-discriminative rule at stringency 0.55, repeated in
 and pooled over folds (119 motifs: 44 CLR, 75 DII). It is the same set figures/scripts selects for CRC. Each motif is
 assigned to the class with more patients carrying it (ties to CLR) and weighted by its mean per-patient frequency.
 
-Writes, at the paths create_crc_clr_motif_panels.py and plot_crc_motif_induced_cell_type_distribution.py read:
+Writes, at the paths create_crc_clr_motif_panels.py reads:
     analysis/outputs/crc_pairwise/selected_motifs.csv           ID, patient_class, mean_patient_frequency
     analysis/outputs/crc_pairwise/selected_motifs_by_fold.csv   held_out_patient, ID
     analysis/outputs/crc_stringency/crc_patient_labels.csv      Patient, patient_class

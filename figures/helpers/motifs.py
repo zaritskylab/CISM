@@ -3,10 +3,11 @@ import io
 import math
 
 import numpy as np
+import pandas as pd
 
 from cism.cism import (CISM, DiscriminativeFeatureKey, GetMotifsResult, HardDiscriminativeFC,
                        TissueStateDiscriminativeMotifs)
-from cism.helpers import create_weight_matrix_from_motifs
+from cism.helpers import create_weight_matrix_from_motifs, string_base64_pickle
 from figures.helpers.datasets import REPO_ROOT, DatasetConfig, tissue_state_kwargs
 
 # only run when a FOV has no cached FANMOD result
@@ -79,8 +80,36 @@ def motif_induced_matrices(discriminator: TissueStateDiscriminativeMotifs, cells
         matrices[label] = (matrix + matrix.T) / 2
 
     # the cell types of the run's motifs, alphabetically, as in pairwise_interactions_matrix.py
-    colors_vecs = discriminator.cism.motifs_dataset.drop_duplicates('colors_vec_hash').colors_vec
-    present = np.stack(colors_vecs.to_numpy()).sum(axis=0) > 0
-    cell_types = sorted(name for name, is_present in zip(cells_type.values(), present) if is_present)
+    cell_types = sorted(motif_cell_types(discriminator, cells_type))
     matrices = {label: matrix.loc[cell_types, cell_types] for label, matrix in matrices.items()}
     return matrices, {label: len(motifs_by_class[label]) for label in labels}
+
+
+def motif_cell_types(discriminator: TissueStateDiscriminativeMotifs, cells_type: dict) -> list:
+    """The cell types that occur in any of the run's motifs (discriminative or not), in cells_type order."""
+    colors_vecs = discriminator.cism.motifs_dataset.drop_duplicates('colors_vec_hash').colors_vec
+    present = np.stack(colors_vecs.to_numpy()).sum(axis=0) > 0
+    return [name for name, is_present in zip(cells_type.values(), present) if is_present]
+
+
+def motif_induced_cell_type_frequencies(discriminator: TissueStateDiscriminativeMotifs, cells_type: dict,
+                                        labels: list, stringency: float, max_class_features: int,
+                                        n_jobs: int) -> tuple:
+    """Cell type x class frequencies of the nodes of each class's discriminative motifs, and class -> its number of
+    discriminative motifs. Same motifs and weights as motif_induced_matrices: every node of a motif adds the motif's
+    mean frequency to its cell type, and each class's column sums to 1 (all zeros for a class without motifs)."""
+    motifs = discriminative_motifs(discriminator, labels, stringency, max_class_features, n_jobs)
+    motifs_by_class = motifs.get_motifs_by_class()
+    motifs_weight = motifs.get_motifs_mean_weight()
+    representatives = discriminator.cism.motifs_dataset.drop_duplicates('ID').set_index('ID').motif
+
+    weights = pd.DataFrame(0.0, index=list(cells_type.values()), columns=labels)
+    for label in labels:
+        for motif_id in motifs_by_class[label]:
+            graph = string_base64_pickle(representatives.loc[motif_id])
+            for _, node in graph.nodes(data=True):
+                weights.loc[cells_type[int(node['type'])], label] += motifs_weight.loc[motif_id]
+    totals = weights.sum()
+    frequencies = weights / totals.where(totals > 0, 1)
+    return (frequencies.loc[motif_cell_types(discriminator, cells_type)],
+            {label: len(motifs_by_class[label]) for label in labels})

@@ -1,14 +1,14 @@
 # Crc characterization
 
-CRC analyses with no counterpart in `figures/scripts`: the cell-type makeup of the discriminative motifs, motif
-instances drawn on the tissue, cell-type label schematics, and the 14 groups + Unidentified run.
+CRC analyses with no counterpart in `figures/scripts`: motif instances drawn on the tissue, cell-type label
+schematics, and the 14 groups + Unidentified run.
 
 Run commands from the repository root. Data and generated results are not included.
 
 - [CRC_DATA_PROVENANCE.md](CRC_DATA_PROVENANCE.md)
 - [export_crc_selected_motifs.py](export_crc_selected_motifs.py): writes the 4-node motif selection at 0.55 (119
-  motifs, the same set figures/scripts selects) and the patient labels. Run it first; the next two read its output.
-- [plot_crc_motif_induced_cell_type_distribution.py](plot_crc_motif_induced_cell_type_distribution.py)
+  motifs, the same set figures/scripts selects) and the patient labels. Run it before the next script, which reads its
+  output.
 - [create_crc_clr_motif_panels.py](create_crc_clr_motif_panels.py): top-three CLR motifs drawn on a centroid map.
   Its motifs are ranked by pooled CLR count, and the top three are each selected in only 1 of 35 folds.
 - [make_crc_cell_type_hierarchy.py](make_crc_cell_type_hierarchy.py) and
@@ -23,5 +23,6 @@ On 2026-12-01, 11 scripts were deleted:
   counts, the CLR motif scatter, cell-type frequency, and the dominant-motif panel.
 - **2 misfiled melanoma scripts.**
 
-Their pickle reader is now `analysis/_legacy_artifact.py`. Renders of the kept figures are in
+Their pickle reader is now `analysis/_legacy_artifact.py`. The motif-induced cell-type distribution became
+`figures/scripts/motif_induced_cell_type_distribution.py` (generic over datasets; same numbers on CRC). Renders of the kept figures are in
 `figures/results/Omri-crc-characterization/`.
