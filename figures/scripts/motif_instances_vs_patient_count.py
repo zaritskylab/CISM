@@ -40,7 +40,7 @@ from matplotlib.ticker import FuncFormatter, LogLocator, MaxNLocator, NullLocato
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from cism.helpers import string_base64_pickle
-from figures.helpers.datasets import DATASETS, MOTIF_DATASETS, class_labels, classes_tag
+from figures.helpers.datasets import DATASETS, MOTIF_DATASETS, class_labels, optimal_run, classes_tag
 from figures.helpers.motifs import discriminative_motifs, load_discriminator
 from figures.helpers.style import ANNOTATION_COLOR, CLASS_COLORS, GRID_COLOR, RESULTS_DIR, apply_style, save_figure
 
@@ -239,9 +239,10 @@ def main():
         labels = class_labels(config, args.classes)
     except ValueError as exc:
         parser.error(str(exc))
-    motif_size = args.motif_size or config.motif_run.motif_size
-    stringency = args.stringency if args.stringency is not None else config.motif_run.stringency
-    max_class_features = args.max_class_features or config.motif_run.max_class_features
+    run = optimal_run(config, labels)
+    motif_size = args.motif_size or run.motif_size
+    stringency = args.stringency if args.stringency is not None else run.stringency
+    max_class_features = args.max_class_features or run.max_class_features
     if args.highlight is not None and len(args.highlight) > len(ROMAN):
         parser.error(f'at most {len(ROMAN)} motifs can be highlighted')
     if args.n_highlight is not None:
@@ -255,7 +256,7 @@ def main():
     if args.n_highlight is not None:
         highlight = top_right_motifs(table, args.n_highlight)
     elif args.highlight is None:
-        highlight = list(config.motif_run.highlighted_motifs)
+        highlight = list(run.highlighted_motifs)
     elif not args.highlight:
         highlight = top_right_motifs(table, TOP_RIGHT_COUNT)
     else:

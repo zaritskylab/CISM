@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
@@ -43,6 +43,12 @@ SEAAD_NEIGHBORHOOD_CELLS_TYPE = {
     0: 'Astrocyte', 1: 'CGE inhibitory', 2: 'Deep-projecting excitatory', 3: 'IT excitatory', 4: 'MGE inhibitory',
     5: 'Microglia-PVM', 6: 'OPC', 7: 'Oligodendrocyte', 8: 'Vascular',
 }
+# class of datasets/crc/CRC_cells.csv in alphabetical order (checked against the graph colors' per-FOV counts)
+CRC_CELLS_TYPE = {
+    0: 'Bcell', 1: 'CD3T', 2: 'CD4T', 3: 'CD8T', 4: 'DC', 5: 'Endothelial', 6: 'Fibroblast', 7: 'Lymphatic',
+    8: 'Macrophage', 9: 'Neuron', 10: 'Neutrophil', 11: 'Plasma', 12: 'SMV', 13: 'Stroma', 14: 'Treg', 15: 'Tumor',
+    16: 'Unidentified',
+}
 
 
 @dataclass(frozen=True)
@@ -55,15 +61,22 @@ class SurvivalLabels:
 
 
 @dataclass(frozen=True)
-class MotifRun:
-    """Where the dataset's FANMOD results are cached, and the CISM settings of its discriminative motifs."""
-    fanmod_output_root: Path
-    fanmod_cache_root: Path
+class FanmodPaths:
+    """Where a dataset's FANMOD outputs and their parse cache are (FANMOD only runs for FOVs without an output)."""
+    output_root: Path
+    cache_root: Path
+
+
+@dataclass(frozen=True)
+class OptimalRun:
+    """The CISM setting the figures use for one pair of classes, and the GNN baseline's AUCs on that pair."""
     motif_size: int
     stringency: float
     max_class_features: int = 30
     # FANMOD IDs of the discriminative motifs the paper's figures mark, in their numbering (I, II, III...)
     highlighted_motifs: tuple = ()
+    # leave-one-patient-out ROC AUC per seed of the GNN baseline (baselines/GNN, run separately); () draws no GNN line
+    gnn_aucs: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -82,10 +95,37 @@ class DatasetConfig:
     class_names: Optional[dict] = None
     # the two classes figures compare unless told otherwise, for datasets with more than two
     default_classes: Optional[tuple] = None
-    motif_run: Optional[MotifRun] = None
-    # leave-one-patient-out ROC AUC per seed of the GNN baseline (baselines/GNN, run separately) on the default
-    # classes' patients; figures draw them as given
-    gnn_aucs: tuple = ()
+    fanmod: Optional[FanmodPaths] = None
+    # pair of classes (either order) -> its OptimalRun; figures read it through optimal_run(config, classes)
+    optimal_runs: dict = field(default_factory=dict)
+
+
+MELANOMA_OLD_AMOS_ROOT = TUTORIAL_RUNTIME_ROOT / 'melanoma_old_amos'
+
+
+# the melanoma old-FANMOD runs' settings per pair of classes
+MELANOMA_OLD_AMOS_SETTINGS = {('NN', 'NP'): dict(motif_size=4, stringency=0.46),
+                              ('PN', 'NP'): dict(motif_size=5, stringency=0.4)}
+
+
+def melanoma_old_amos(key: str, display_name: str, data_root: Path, variant: str, gnn_aucs: dict,
+                      default_classes: tuple = ('NN', 'NP')) -> DatasetConfig:
+    """A melanoma run of tutorial/run_melanoma_old_amos_pipeline.py: its graphs in data_root/Melanoma, the old FANMOD
+    outputs, the variant's own parse cache, MELANOMA_OLD_AMOS_SETTINGS, and gnn_aucs: pair of classes -> the GNN's
+    AUCs on those patients."""
+    return DatasetConfig(
+        key=key,
+        display_name=display_name,
+        graphs_dir=data_root / 'Melanoma',
+        cells_type=MELANOMA_CELLS_TYPE,
+        patient_uid_prefix='Melanoma',
+        patient_class_csv=data_root / 'Melanoma' / 'patient_class.csv',
+        class_names={'NN': 'NN', 'NP': 'NP', 'PN': 'PN'},
+        default_classes=default_classes,
+        fanmod=FanmodPaths(output_root=MELANOMA_OLD_AMOS_ROOT / 'fanmod_output',
+                           cache_root=MELANOMA_OLD_AMOS_ROOT / variant / 'fanmod_cache'),
+        optimal_runs={pair: OptimalRun(**setting, gnn_aucs=gnn_aucs.get(pair, ()))
+                      for pair, setting in MELANOMA_OLD_AMOS_SETTINGS.items()})
 
 
 DATASETS = {
@@ -95,29 +135,33 @@ DATASETS = {
         graphs_dir=PET_DATA_ROOT / 'TNBC',
         cells_type=TNBC_CELLS_TYPE,
         patient_uid_prefix='TNBC',
-        survival=SurvivalLabels(csv_path=REPO_ROOT / 'analysis' / 'tnbc' / 'patient_class_survival_days.csv',
+        survival=SurvivalLabels(csv_path=REPO_ROOT / 'datasets' / 'tnbc' / 'patient_class_survival_days.csv',
                                 cutoff_days=1000),
         # analysis/tnbc/mibitof_tnbc_tutorial.ipynb's motifs. Figure 8's motifs I-III are the CD4 T - DC/Mono - Tumor,
         # B - CD8 T - Tumor and CD4 T - CD4 T - CD4 T triangles
-        motif_run=MotifRun(fanmod_output_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_output',
-                           fanmod_cache_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_cache',
-                           motif_size=3, stringency=0.45, highlighted_motifs=(6077900, 1867212, 6052940))),
+        fanmod=FanmodPaths(output_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_output',
+                           cache_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_cache'),
+        optimal_runs={(SHORT_TERM, LONG_TERM): OptimalRun(motif_size=3, stringency=0.45,
+                                                          highlighted_motifs=(6077900, 1867212, 6052940),
+                                                          gnn_aucs=(0.62,))}),  # GNN: Balanced-LOPO result
     # survival_duration_days_first_diag from the glioma metadata_complete.csv, for the 49 patients with
     # spatial transcriptomics (NS == 1). 548 days (1.5 years) reproduces the paper's short/long labels exactly.
+    # The paper (Piyadasa et al., Fig. 7J): short-term < 1.5 years, long-term > 1.5 years; survival is in whole days,
+    # so 548 days splits them.
     'glioma': DatasetConfig(
         key='glioma',
         display_name='Human Glioma',
         graphs_dir=PET_DATA_ROOT / 'Human_Glioma_Short_vs_Long_Paper_Aligned',
         cells_type=GLIOMA_CELLS_TYPE,
         patient_uid_prefix='Glioma',
-        survival=SurvivalLabels(csv_path=REPO_ROOT / 'analysis' / 'glioma' / 'patient_class_survival_days.csv',
+        survival=SurvivalLabels(csv_path=REPO_ROOT / 'datasets' / 'glioma' / 'patient_class_survival_days.csv',
                                 cutoff_days=548,
                                 axis_label='Survival days (from first diagnosis)'),
         # the paper run's tuned settings (CISM_paper_revision/melanoma_tutorials/cism_tutorial.py)
-        motif_run=MotifRun(fanmod_output_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_output',
-                           fanmod_cache_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_cache',
-                           motif_size=4, stringency=0.2526),
-        gnn_aucs=(0.7407, 0.7862, 0.7407, 0.7492, 0.6919)),
+        fanmod=FanmodPaths(output_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_output',
+                           cache_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_cache'),
+        optimal_runs={(SHORT_TERM, LONG_TERM): OptimalRun(motif_size=4, stringency=0.2526,
+                                                          gnn_aucs=(0.7407, 0.7862, 0.7407, 0.7492, 0.6919))}),
     'melanoma': DatasetConfig(
         key='melanoma',
         display_name='Melanoma',
@@ -127,10 +171,32 @@ DATASETS = {
         patient_class_csv=PET_DATA_ROOT / 'Melanoma' / 'patient_class.csv',
         class_names={'NN': 'NN', 'NP': 'NP', 'PN': 'PN'},
         default_classes=('NN', 'NP'),
-        # the old Melanoma_100_distance_NN_NP.ipynb's motif-induced matrices: 5-node motifs at stringency 0.46
-        motif_run=MotifRun(fanmod_output_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_output',
-                           fanmod_cache_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_cache',
-                           motif_size=5, stringency=0.46)),
+        fanmod=FanmodPaths(output_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_output',
+                           cache_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_cache'),
+        # NN vs NP: the old Melanoma_100_distance_NN_NP.ipynb's motif-induced matrices, 5-node motifs at 0.46
+        optimal_runs={('NN', 'NP'): OptimalRun(motif_size=5, stringency=0.46, gnn_aucs=(0.71,)),
+                      ('PN', 'NP'): OptimalRun(motif_size=5, stringency=0.4, gnn_aucs=(0.7,))}),
+    # melanoma on the old (Amos) FANMOD outputs (tutorial/run_melanoma_old_amos_pipeline.py): the full cohort as the
+    # NN vs NP control ('..._with_p31') and the PN vs NP control ('..._with_p83'), and the runs without patient 31 (NN)
+    # or 83 (PN). Same graphs as 'melanoma'; GNN AUCs only where the GNN was run on those patients
+    'melanoma_old_amos_with_p31': melanoma_old_amos('melanoma_old_amos_with_p31', 'Melanoma (with patient 31)',
+                                                    PET_DATA_ROOT,
+                                                    'with_patient31',
+                                                    gnn_aucs={('NN', 'NP'): (0.71, ), ('PN', 'NP'): (0.7, )}),
+    'melanoma_old_amos_without_p31': melanoma_old_amos('melanoma_old_amos_without_p31',
+                                                       'Melanoma (without patient 31)',
+                                                       PET_DATA_ROOT / 'Melanoma_without_patient31',
+                                                       'without_patient31', gnn_aucs={}),
+    # the full cohort again, for PN vs NP by default; it reads with_p31's parse cache (the same FOVs)
+    'melanoma_old_amos_with_p83': melanoma_old_amos('melanoma_old_amos_with_p83', 'Melanoma (with patient 83)',
+                                                    PET_DATA_ROOT, 'with_patient31',
+                                                    gnn_aucs={('NN', 'NP'): (0.71, ), ('PN', 'NP'): (0.7, )},
+                                                    default_classes=('PN', 'NP')),
+    'melanoma_old_amos_without_p83': melanoma_old_amos('melanoma_old_amos_without_p83',
+                                                       'Melanoma (without patient 83)',
+                                                       PET_DATA_ROOT / 'Melanoma_without_patient83',
+                                                       'without_patient83', gnn_aucs={},
+                                                       default_classes=('PN', 'NP')),
     # SEA-AD MTG MERFISH, cortical-column FOVs, run by tutorial/run_seaad_pipeline.py: ADNC Intermediate/High vs
     # Not AD/Low (the NIA-AA threshold), 9 neighborhood colors, at that run's tuned stringency
     'seaad_adnc': DatasetConfig(
@@ -143,15 +209,28 @@ DATASETS = {
         # no spaces: _load_tissue_state strips them from mapped class names
         class_names={'adnc_not_low': 'ADNC-Not/Low', 'adnc_int_high': 'ADNC-Int/High'},
         default_classes=('ADNC-Not/Low', 'ADNC-Int/High'),
-        motif_run=MotifRun(fanmod_output_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_output',
-                           fanmod_cache_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_cache',
-                           motif_size=4, stringency=0.4411),
-        gnn_aucs=(0.489, 0.539, 0.445, 0.670, 0.528)),
-    # graphs not built yet: the cells are in Datasets/CRC/CRC_cells.csv
-    'crc': DatasetConfig(key='crc', display_name='CRC'),
+        fanmod=FanmodPaths(output_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_output',
+                           cache_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_cache'),
+        optimal_runs={('ADNC-Not/Low', 'ADNC-Int/High'): OptimalRun(motif_size=4, stringency=0.4411,
+                                                                    gnn_aucs=(0.489, 0.539, 0.445, 0.670, 0.528))}),
+    # Omri's CRC graphs (one FOV per patient) and 3/4-node FANMOD results; patient_class.csv is the Group column of
+    # datasets/crc/CRC_patient_class.csv (1 = Crohn's-like reaction, 2 = diffuse inflammatory infiltration)
+    'crc': DatasetConfig(
+        key='crc',
+        display_name='CRC',
+        graphs_dir=PET_DATA_ROOT / 'CRC',
+        cells_type=CRC_CELLS_TYPE,
+        patient_uid_prefix='CRC',
+        patient_class_csv=PET_DATA_ROOT / 'CRC' / 'patient_class.csv',
+        class_names={1: 'CLR', 2: 'DII'},
+        default_classes=('CLR', 'DII'),
+        fanmod=FanmodPaths(output_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_output',
+                           cache_root=TUTORIAL_RUNTIME_ROOT / 'fanmod_cache'),
+        # Omri's CRC notebook optimum (analysis/cism_robustness_revision/crc_label_permutation.py's fixed stringency)
+        optimal_runs={('CLR', 'DII'): OptimalRun(motif_size=4, stringency=0.55)}),
 }
-# datasets the motif figures can run on: graphs and a CISM run's settings
-MOTIF_DATASETS = [key for key, config in DATASETS.items() if config.motif_run is not None]
+# datasets the motif figures can run on: FANMOD results and a CISM setting for at least one pair of classes
+MOTIF_DATASETS = [key for key, config in DATASETS.items() if config.fanmod is not None and config.optimal_runs]
 
 
 def survival_class_func(cutoff_days: int):
@@ -187,6 +266,31 @@ def class_labels(config: DatasetConfig, classes=None) -> list:
     if len(set(classes)) != 2 or len(classes) != 2 or not set(classes) <= set(available):
         raise ValueError(f'{config.display_name}: pick two of its classes {available}, got {classes}')
     return classes
+
+
+def _find_optimal_run(config: DatasetConfig, classes: list) -> Optional[OptimalRun]:
+    available = set(all_classes(config))
+    for pair, run in config.optimal_runs.items():
+        if len(set(pair)) != 2 or not set(pair) <= available:
+            raise ValueError(f'{config.display_name}: optimal_runs key {pair} is not two of its classes {sorted(available)}')
+        if set(pair) == set(classes):
+            return run
+    return None
+
+
+def optimal_run(config: DatasetConfig, classes: list) -> OptimalRun:
+    """The CISM setting of these two classes (in either order)."""
+    run = _find_optimal_run(config, classes)
+    if run is None:
+        raise ValueError(f'{config.display_name} has no optimal run for {classes}; add the pair to its optimal_runs '
+                         f'(it has {list(config.optimal_runs)})')
+    return run
+
+
+def gnn_aucs(config: DatasetConfig, classes: list) -> tuple:
+    """The GNN's AUCs per seed on these two classes, in either order; () if it was not run on them."""
+    run = _find_optimal_run(config, classes)
+    return () if run is None else tuple(run.gnn_aucs)
 
 
 def classes_tag(config: DatasetConfig, classes: list) -> str:

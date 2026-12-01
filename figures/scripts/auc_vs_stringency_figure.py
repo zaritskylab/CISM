@@ -39,8 +39,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from baselines.cell_type_distribution import CellTypeDistributionAnalysis
 from baselines.pairwise import PairwiseAnalysis
-from figures.helpers.datasets import (DATASETS, MOTIF_DATASETS, class_labels, classes_tag, load_patient_classes,
-                                      tissue_state_kwargs)
+from figures.helpers.datasets import (DATASETS, MOTIF_DATASETS, class_labels, optimal_run, classes_tag, gnn_aucs,
+                                      load_patient_classes, tissue_state_kwargs)
 from figures.helpers.graphs import read_graphs
 from figures.helpers.motifs import (MOTIF_SIZES, STRINGENCY_GRID, hard_discriminative_fc, load_discriminator,
                                     sweep_stringencies)
@@ -173,10 +173,10 @@ def baseline_lines(results: pd.DataFrame, gnn_aucs: tuple) -> list:
 
 
 def plot_auc_vs_stringency(motifs: pd.DataFrame, labels: list, lines: list, selected: tuple,
-                           ax: plt.Axes = None, seed_band: bool = False) -> plt.Figure:
+                           ax: plt.Axes = None, seed_band: bool = False, selected_note: str = None) -> plt.Figure:
     """motifs: the motif results; lines: (name, color, AUC) of each dashed baseline; selected: (motif size, stringency)
-    of the point to box; seed_band: shade +/- 1 SD over the seeds around each motif size's line. Draws into ax when
-    given (a multi-panel figure), else into a new figure."""
+    of the point to box; seed_band: shade +/- 1 SD over the seeds around each motif size's line; selected_note: text
+    written above the boxed point. Draws into ax when given (a multi-panel figure), else into a new figure."""
     if ax is None:
         fig, ax = plt.subplots(figsize=(7.4, 5.4))
     else:
@@ -222,6 +222,10 @@ def plot_auc_vs_stringency(motifs: pd.DataFrame, labels: list, lines: list, sele
         # small enough to stay clear of the points FINE_STEP away on either side
         ax.scatter(hit, curves[size].loc[hit, 'mean'], s=200, marker='s', facecolors='none', edgecolors='black',
                    linewidths=1.3, linestyles='--', zorder=4)
+        if selected_note and len(hit):
+            ax.annotate(selected_note, xy=(hit[0], curves[size].loc[hit[0], 'mean']), xytext=(-12, 10),
+                        textcoords='offset points', ha='right', va='bottom', fontsize=10, zorder=5,
+                        bbox=dict(boxstyle='round,pad=0.2', facecolor='white', edgecolor='none', alpha=0.9))
 
     levels = [level for _, _, level in lines] + [value for curve in curves.values() for value in curve['mean']]
     ax.set_ylim(min(levels) - 0.05, max(levels) + 0.06)
@@ -303,6 +307,16 @@ def main():
     parser.add_argument('--motif-sizes', nargs='+', type=int, default=list(MOTIF_SIZES))
     parser.add_argument('--stringencies', nargs='+', type=float, default=list(STRINGENCY_GRID),
                         help="the coarse grid, refined around the dataset's own stringency (default: 0.05, ..., 0.6)")
+    parser.add_argument('--no-refine', action='store_true',
+                        help="score exactly --stringencies, without the fine steps around the dataset's own stringency")
+    parser.add_argument('--name-suffix', default='',
+                        help='appended to the figure file name (not the results csv), to keep an earlier figure')
+    parser.add_argument('--results-suffix', default='',
+                        help='appended to the results csv name, so jobs splitting one sweep each write their own file '
+                             '(several jobs appending to one csv on NFS can lose rows); merge them into the unsuffixed '
+                             'csv, then --plot-only')
+    parser.add_argument('--skip-baselines', action='store_true',
+                        help='score only the motifs, for the jobs of a split sweep that leave the baselines to one job')
     parser.add_argument('--seeds', type=int, default=N_SEEDS, help=f'seeds 0..N-1 per point (default: {N_SEEDS})')
     parser.add_argument('--max-class-features', type=int, help="default: the dataset's")
     parser.add_argument('--n-jobs', type=int, default=4, help='FOVs to run FANMOD on and parse at a time')
@@ -310,6 +324,11 @@ def main():
                         help='stringency x seed points to score at once (each takes one CPU; same AUCs as 1)')
     parser.add_argument('--plot-only', action='store_true', help='redraw the figure from the saved results')
     parser.add_argument('--seed-band', action='store_true', help='shade +/- 1 SD over the seeds around each line')
+    parser.add_argument('--mark', choices=['setting', 'best'], default='setting',
+                        help="box the pair's configured stringency (setting), or the stringency where its motif size "
+                             "scores the highest mean AUC, written beside the box (best)")
+    parser.add_argument('--label-mark', action='store_true',
+                        help='write the boxed point\'s mean AUC and stringency beside it (always on with --mark best)')
     parser.add_argument('--formats', nargs='+', default=['png', 'pdf'])
     args = parser.parse_args()
     config = DATASETS[args.dataset]
@@ -317,27 +336,33 @@ def main():
         labels = class_labels(config, args.classes)
     except ValueError as exc:
         parser.error(str(exc))
-    max_class_features = args.max_class_features or config.motif_run.max_class_features
-    stringencies = sweep_stringencies(config.motif_run.stringency, args.stringencies)
+    run = optimal_run(config, labels)
+    max_class_features = args.max_class_features or run.max_class_features
+    stringencies = (sorted(round(stringency, 4) for stringency in args.stringencies) if args.no_refine
+                    else sweep_stringencies(run.stringency, args.stringencies))
     name = FIGURE_NAME + classes_tag(config, labels)
-    results_path = results_dir(args.dataset) / f'{name}_results.csv'
+    results_path = results_dir(args.dataset) / f'{name}{args.results_suffix}_results.csv'
     print(f'{config.display_name}, {labels[0]} vs {labels[1]}: results in {results_path}', flush=True)
     print('stringencies: ' + ', '.join(f'{stringency:g}' for stringency in stringencies), flush=True)
 
     if not args.plot_only:
-        run_baselines(config, labels, args.seeds, results_path)
+        if not args.skip_baselines:
+            run_baselines(config, labels, args.seeds, results_path)
         for size in args.motif_sizes:
             run_motif_sweep(config, labels, size, stringencies, max_class_features, args.seeds, results_path,
                             args.n_jobs, args.workers)
+
+    if args.results_suffix:
+        print(f'{results_path.name} is one part of a split sweep: merge the parts, then --plot-only to draw it')
+        return
 
     results = load_results(results_path)
     wanted = ({baseline_key(method, seed) for method in BASELINES for seed in range(args.seeds)}
               | {motif_key(size, stringency, max_class_features, seed) for size in args.motif_sizes
                  for stringency in stringencies for seed in range(args.seeds)})
     scored = results[results['key'].isin(wanted) & (results.status == 'ok')]
-    # the GNN was run on the default classes only
-    gnn_aucs = config.gnn_aucs if set(labels) == set(class_labels(config)) else ()
-    summarize(scored, gnn_aucs)
+    gnn = gnn_aucs(config, labels)
+    summarize(scored, gnn)
     warn_if_incomplete(results, args.motif_sizes, stringencies, max_class_features, args.seeds)
 
     motifs = scored[scored.method == 'motifs'].astype({'motif_size': int})
@@ -345,9 +370,28 @@ def main():
         print('No motif results to plot yet')
         return
     apply_style()
-    fig = plot_auc_vs_stringency(motifs, labels, baseline_lines(scored, gnn_aucs),
-                                 (config.motif_run.motif_size, config.motif_run.stringency), seed_band=args.seed_band)
-    for path in save_figure(fig, args.dataset, name, formats=args.formats):
+    selected, note = (run.motif_size, run.stringency), None
+    if args.mark == 'best':
+        curve = motifs[motifs.motif_size == run.motif_size].groupby('stringency').auc.mean()
+        if curve.empty:
+            raise ValueError(f'no {run.motif_size}-node results to mark the best of')
+        best = curve.idxmax()  # the lowest stringency among equal maxima: the index is sorted
+        selected, note = (run.motif_size, best), f'AUC {curve[best]:.2f} (stringency {best:g})'
+        print(f'best {run.motif_size}-node point: {note}', flush=True)
+    elif args.label_mark:
+        curve = motifs[motifs.motif_size == run.motif_size].groupby('stringency').auc.mean()
+        hit = curve.index[np.isclose(curve.index, run.stringency)]
+        if hit.empty:
+            raise ValueError(f'no {run.motif_size}-node result at stringency {run.stringency:g} to label')
+        note = f'AUC {curve[hit[0]]:.2f} (stringency {hit[0]:g})'
+        print(f'{run.motif_size}-node point at the setting: {note}', flush=True)
+    fig = plot_auc_vs_stringency(motifs, labels, baseline_lines(scored, gnn), selected, seed_band=args.seed_band,
+                                 selected_note=note)
+    if args.no_refine:  # a tick at every scored stringency, labelled at the multiples of 0.1 so the labels fit
+        labelled = [stringency for stringency in stringencies if np.isclose(stringency * 10, round(stringency * 10))]
+        fig.axes[0].set_xticks(labelled)
+        fig.axes[0].set_xticks([stringency for stringency in stringencies if stringency not in labelled], minor=True)
+    for path in save_figure(fig, args.dataset, name + args.name_suffix, formats=args.formats):
         print(f'saved {path}')
     plt.close(fig)
 

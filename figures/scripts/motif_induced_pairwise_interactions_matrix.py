@@ -22,7 +22,7 @@ import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from figures.helpers.datasets import DATASETS, MOTIF_DATASETS, class_labels, classes_tag
+from figures.helpers.datasets import DATASETS, MOTIF_DATASETS, class_labels, optimal_run, classes_tag
 from figures.helpers.heatmaps import plot_class_heatmaps
 from figures.helpers.motifs import load_discriminator, motif_induced_matrices
 from figures.helpers.style import apply_style, save_figure
@@ -46,9 +46,10 @@ def main():
         labels = class_labels(config, args.classes)
     except ValueError as exc:
         parser.error(str(exc))
-    motif_size = args.motif_size or config.motif_run.motif_size
-    stringency = args.stringency if args.stringency is not None else config.motif_run.stringency
-    max_class_features = args.max_class_features or config.motif_run.max_class_features
+    run = optimal_run(config, labels)
+    motif_size = args.motif_size or run.motif_size
+    stringency = args.stringency if args.stringency is not None else run.stringency
+    max_class_features = args.max_class_features or run.max_class_features
 
     discriminator = load_discriminator(config, motif_size, args.n_jobs)
     matrices, motif_counts = motif_induced_matrices(discriminator, config.cells_type, labels, stringency,

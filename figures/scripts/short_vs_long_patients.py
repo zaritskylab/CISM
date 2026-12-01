@@ -27,7 +27,8 @@ LABEL_Y = 1.13
 CUTOFF_GAP = 0.02  # fraction of the x range left empty on each side of the cutoff between the two arrows
 
 
-def plot_short_vs_long_patients(dataset_key: str) -> plt.Figure:
+def plot_short_vs_long_patients(dataset_key: str, ax: plt.Axes = None) -> plt.Figure:
+    """Draws into ax when given (a multi-panel figure), else into a new figure."""
     config = DATASETS[dataset_key]
     cutoff = config.survival.cutoff_days
     patients = load_survival_classes(config)
@@ -36,7 +37,10 @@ def plot_short_vs_long_patients(dataset_key: str) -> plt.Figure:
     # number of patients still alive at each survival time, starting from the whole cohort at day 0
     survival_days = np.sort(patients['patient_class_id'].to_numpy())
     n_patients = len(survival_days)
-    fig, ax = plt.subplots(figsize=(7, 5))
+    if ax is None:
+        fig, ax = plt.subplots(figsize=(7, 5))
+    else:
+        fig = ax.figure
     ax.step(np.r_[0, survival_days], n_patients - np.arange(n_patients + 1), where='post', color='black', linewidth=2)
     ax.set_xlim(left=0)
     ax.set_ylim(0, n_patients * 1.06)

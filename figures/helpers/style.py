@@ -17,6 +17,9 @@ CLASS_COLORS = {
     # SEA-AD: the worse class red, as in the CRC and glioma figures
     'ADNC-Not/Low': '#2A78D6',
     'ADNC-Int/High': '#C62828',
+    # CRC: diffuse inflammatory infiltration (the worse prognosis) red, Crohn's-like reaction blue
+    'CLR': '#2A78D6',
+    'DII': '#C62828',
 }
 # sequential colormaps in each class's hue, for per-class heatmaps
 CLASS_CMAPS = {
@@ -27,6 +30,8 @@ CLASS_CMAPS = {
     'PN': 'Greens',
     'ADNC-Not/Low': 'Blues',
     'ADNC-Int/High': 'Reds',
+    'CLR': 'Blues',
+    'DII': 'Reds',
 }
 MOTIF_SIZE_COLORS = {3: '#3F9E3F', 4: '#7B2FBE', 5: '#D9822B'}  # as in the published melanoma panels
 CUTOFF_COLOR = '#8FBF6F'

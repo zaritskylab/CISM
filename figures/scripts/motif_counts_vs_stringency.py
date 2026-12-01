@@ -29,7 +29,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from cism.cism import DiscriminativeFeatureKey
-from figures.helpers.datasets import DATASETS, MOTIF_DATASETS, class_labels, classes_tag
+from figures.helpers.datasets import DATASETS, MOTIF_DATASETS, class_labels, optimal_run, classes_tag
 from figures.helpers.motifs import MOTIF_SIZES, discriminative_motifs, load_discriminator, sweep_stringencies
 from figures.helpers.style import MOTIF_SIZE_COLORS, apply_style, results_dir, save_figure
 
@@ -191,8 +191,9 @@ def main():
         labels = class_labels(config, args.classes)
     except ValueError as exc:
         parser.error(str(exc))
-    max_class_features = args.max_class_features or config.motif_run.max_class_features
-    selected = round(config.motif_run.stringency, 4)
+    run = optimal_run(config, labels)
+    max_class_features = args.max_class_features or run.max_class_features
+    selected = round(run.stringency, 4)
     table_stringencies = sorted({0.0} | set(sweep_stringencies(selected)))
     curve_stringencies = sorted(set(CURVE_STRINGENCIES) | set(table_stringencies))
 

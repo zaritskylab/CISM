@@ -53,6 +53,9 @@ AUC_COLOR = '#7698CA'
 STRINGENCY_COLOR = '#8A9E74'
 ORIGINAL_COLOR = '#DF5948'
 FIXED_COLOR = '#555555'
+# decimals of the aggregated results (tables, summary, printout, figure labels)
+DECIMALS = 2
+FLOAT_FORMAT = f'%.{DECIMALS}f'
 
 
 def digest(path):
@@ -289,10 +292,14 @@ def plot_permutation_control(frame, original) -> plt.Figure:
             else:
                 ax.hist(frame[metric], bins=np.linspace(0, 1, 21), color=color, edgecolor='white', linewidth=.6)
             ax.yaxis.set_major_locator(MaxNLocator(integer=True))
-            ax.axvline(original[metric], color=ORIGINAL_COLOR, lw=1.5, label=f'Original = {original[metric]:.3f}')
+            ax.axvline(original[metric], color=ORIGINAL_COLOR, lw=1.5, label=f'Original = {original[metric]:.2f}')
             ax.set(xlim=(0, 1), xlabel=xlabel, ylabel='Number of shuffles')
             ax.spines[['top', 'right']].set_visible(False)
-            ax.legend(frameon=False, fontsize=7)
+            # B's original line sits mid-axis, where the automatic placement puts the legend's handle on top of it:
+            # pin the legend to the top right, past the axis end (there is no right spine)
+            legend_place = (dict(loc='upper right', bbox_to_anchor=(1.1, 1)) if metric == 'optimal_stringency'
+                            else {})
+            ax.legend(frameon=False, fontsize=9, **legend_place)
             ax.text(-.18, 1.04, letter, transform=ax.transAxes, fontsize=14, va='bottom', ha='left')
         fig.tight_layout()
 
@@ -349,7 +356,8 @@ def aggregate(args):
     frame = pd.DataFrame([{k: v for k, v in item.items() if k != 'config'} for item in records])
     out = args.output_root / 'aggregate'
     out.mkdir(parents=True, exist_ok=True)
-    frame.to_csv(out / 'permutation_results.csv', index=False)
+    # tests run on full precision; only the written and printed results are rounded
+    frame.to_csv(out / 'permutation_results.csv', index=False, float_format=FLOAT_FORMAT)
     tests = []
     for metric in ['optimal_auc', 'fixed_auc']:
         exceedances = int((frame[metric] >= original[metric]).sum())
@@ -358,18 +366,19 @@ def aggregate(args):
                       'permutation_sd': float(frame[metric].std(ddof=1)) if len(frame) > 1 else 0,
                       'n_shuffles': len(frame), 'n_greater_equal': exceedances,
                       'empirical_p': (exceedances + 1) / (len(frame) + 1)})
-    tests = pd.DataFrame(tests)
-    tests.to_csv(out / 'empirical_p_values.csv', index=False)
+    tests = pd.DataFrame(tests).round(DECIMALS)
+    tests.to_csv(out / 'empirical_p_values.csv', index=False, float_format=FLOAT_FORMAT)
     both = joint_exceedances(frame, original)
     joint = {'metrics': ['optimal_auc', 'optimal_stringency'], 'n_shuffles': len(frame),
-             'n_both_greater_equal': both, 'empirical_p': (both + 1) / (len(frame) + 1)}
-    atomic_json(out / 'experiment_summary.json', {'original': original, 'tests': tests.to_dict('records'),
+             'n_both_greater_equal': both, 'empirical_p': round((both + 1) / (len(frame) + 1), DECIMALS)}
+    rounded_original = {k: round(v, DECIMALS) if isinstance(v, float) else v for k, v in original.items()}
+    atomic_json(out / 'experiment_summary.json', {'original': rounded_original, 'tests': tests.to_dict('records'),
                 'joint_test': joint, 'n_shuffles': len(frame), 'unique_labelings': int(frame.label_hash.nunique()),
                 'note': 'AUC maxima are over the searched stringencies, not a continuous or nested-CV optimum.'})
-    print(tests.to_string(index=False))
+    print(tests.to_string(index=False, float_format=FLOAT_FORMAT.__mod__))
     print(f"{both} of {len(frame)} shuffles match or exceed the original on both optimized AUC "
-          f"({original['optimal_auc']:.3f}) and optimal stringency ({original['optimal_stringency']:.3g}); "
-          f"empirical p = {joint['empirical_p']:.4g}")
+          f"({original['optimal_auc']:.2f}) and optimal stringency ({original['optimal_stringency']:.2f}); "
+          f"empirical p = {joint['empirical_p']:.2f}")
     print(f'Tables saved to {out}')
 
     name = FIGURE_NAME + classes_tag(DATASETS[args.dataset], args.classes)

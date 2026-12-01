@@ -3,6 +3,9 @@
 For every dataset whose CISM graphs are in data/ (TNBC, Human Glioma, Melanoma). Two classes at a time: the dataset's
 default pair (NN vs NP for Melanoma), or the two given with --classes.
 
+Also reports (printed and saved as <figure name>_spearman.csv, not drawn) the Spearman rank correlation between the two
+classes' cell type frequencies, one pair of values per cell type, with its p-value.
+
 Usage, from the repo root:
     python figures/scripts/cell_type_distribution_across_patients.py --dataset glioma
     python figures/scripts/cell_type_distribution_across_patients.py --dataset melanoma --classes NN PN
@@ -15,18 +18,20 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.stats import spearmanr
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from baselines.pairwise.pairwise_model import PairwiseAnalysis
 from figures.helpers.datasets import DATASETS, class_labels, classes_tag, tissue_state_kwargs
 from figures.helpers.graphs import read_graphs
-from figures.helpers.style import CLASS_COLORS, GRID_COLOR, apply_style, save_figure
+from figures.helpers.style import CLASS_COLORS, GRID_COLOR, apply_style, results_dir, save_figure
 
 FIGURE_NAME = 'cell_type_distribution_across_patients'
 GRAPH_DATASETS = [key for key, config in DATASETS.items() if config.graphs_dir is not None]
 
 BARS_WIDTH = 0.8  # of one cell type's slot, shared by its class bars
+DECIMALS = 2  # of the reported correlation and p-value
 
 
 def cell_type_frequencies(dataset_key: str, labels: list) -> pd.DataFrame:
@@ -39,6 +44,14 @@ def cell_type_frequencies(dataset_key: str, labels: list) -> pd.DataFrame:
     frequencies = (counts.pivot(index='Cell Type', columns='patient_class', values='Frequency')
                    .reindex(columns=labels).fillna(0))
     return frequencies.loc[frequencies.mean(axis=1).sort_values(ascending=False).index]
+
+
+def spearman_between_classes(frequencies: pd.DataFrame) -> dict:
+    """Spearman correlation between the two classes' cell type frequencies (one observation per cell type)."""
+    first, second = frequencies.columns
+    rho, p_value = spearmanr(frequencies[first], frequencies[second])
+    return {'class_a': first, 'class_b': second, 'n_cell_types': len(frequencies),
+            'spearman_rho': float(rho), 'p_value': float(p_value)}
 
 
 def plot_cell_type_distribution(dataset_key: str, labels: list, ax: plt.Axes = None,
@@ -84,8 +97,21 @@ def main():
     apply_style()
     for dataset_key, labels in dataset_labels.items():
         config = DATASETS[dataset_key]
-        fig = plot_cell_type_distribution(dataset_key, labels)
-        for path in save_figure(fig, dataset_key, FIGURE_NAME + classes_tag(config, labels), formats=args.formats):
+        name = FIGURE_NAME + classes_tag(config, labels)
+        frequencies = cell_type_frequencies(dataset_key, labels)
+
+        spearman = spearman_between_classes(frequencies)
+        print(f"{dataset_key}: Spearman correlation of cell type frequencies, {spearman['class_a']} vs "
+              f"{spearman['class_b']} ({spearman['n_cell_types']} cell types): "
+              f"rho = {spearman['spearman_rho']:.{DECIMALS}f}, p = {spearman['p_value']:.{DECIMALS}g}")
+        spearman_path = results_dir(dataset_key) / f'{name}_spearman.csv'
+        # rho to DECIMALS places; p to DECIMALS significant digits, so a small p does not round to 0
+        pd.DataFrame([{**spearman, 'spearman_rho': f"{spearman['spearman_rho']:.{DECIMALS}f}",
+                       'p_value': f"{spearman['p_value']:.{DECIMALS}g}"}]).to_csv(spearman_path, index=False)
+        print(f'saved {spearman_path}')
+
+        fig = plot_cell_type_distribution(dataset_key, labels, frequencies=frequencies)
+        for path in save_figure(fig, dataset_key, name, formats=args.formats):
             print(f'saved {path}')
         plt.close(fig)
 

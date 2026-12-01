@@ -37,8 +37,8 @@ def load_discriminator(config: DatasetConfig, motif_size: int, n_jobs: int) -> T
     """The dataset's motifs, parsed from its cached FANMOD results, with its patient classes."""
     cism = CISM(fanmod_exe='LocalFANMOD', fanmod_path=str(FANMOD_PATH),
                 network_dataset_root_path=str(config.graphs_dir.parent),
-                fanmod_output_root_path=str(config.motif_run.fanmod_output_root),
-                fanmod_cache_root_path=str(config.motif_run.fanmod_cache_root),
+                fanmod_output_root_path=str(config.fanmod.output_root),
+                fanmod_cache_root_path=str(config.fanmod.cache_root),
                 motif_size=motif_size, iterations=1000)
     cism.add_dataset(config.graphs_dir.name, 'Disease', config.patient_uid_prefix, n_jobs=n_jobs)
     return TissueStateDiscriminativeMotifs(cism=cism, common_cells_type=config.cells_type, **tissue_state_kwargs(config))
