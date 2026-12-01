@@ -23,8 +23,8 @@ if __package__ in (None, ""):
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
 from analysis.cism_robustness_revision.analyze import ROOT,OUT,patient_bootstrap,write_json
 sys.path.insert(0,str(ROOT/'analysis'))
-from analysis.permutation_controls import tnbc_label_permutation as tnbc
-from analysis.permutation_controls import crc_label_permutation as engine
+from analysis.cism_robustness_revision import tnbc_label_permutation as tnbc
+from analysis.cism_robustness_revision import crc_label_permutation as engine
 
 DEST=OUT/'tnbc'
 from analysis._paths import TNBC_ARTIFACT, require_path
@@ -35,7 +35,7 @@ BASE=ROOT/'analysis/outputs/tnbc_label_permutation_updated/original'
 def prepare():
     DEST.mkdir(exist_ok=True)
     artifact,actual,grid=tnbc.inputs(ARTIFACT,LABELS)
-    baseline=json.loads(require_path(BASE/'summary.json','Original TNBC label-permutation summary','Produced by analysis/permutation_controls/tnbc_label_permutation.py (default --output-root).').read_text())
+    baseline=json.loads(require_path(BASE/'summary.json','Original TNBC label-permutation summary','Produced by analysis/cism_robustness_revision/tnbc_label_permutation.py (default --output-root).').read_text())
     assert engine.digest(ARTIFACT)==baseline['config']['artifact_sha256']
     assert engine.digest(LABELS)==baseline['config']['labels_sha256']
     saved=float(artifact['best_feature_conf'].shared_percentage)

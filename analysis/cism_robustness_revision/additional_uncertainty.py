@@ -30,8 +30,8 @@ if __package__ in (None, ""):
 from analysis.cism_robustness_revision.analyze import ROOT,OUT,patient_bootstrap,write_json
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'analysis'))
 from analysis._paths import CRC_GRAPHS, CRC_PATIENT_CLASS, MELANOMA_PATIENT_CLASS, MULTI_CLASS_RUNTIME, RUNTIME, require_path
-from analysis.permutation_controls.tnbc_label_permutation import StateReader
-from analysis.permutation_controls import crc_label_permutation as engine
+from analysis.cism_robustness_revision.tnbc_label_permutation import StateReader
+from analysis.cism_robustness_revision import crc_label_permutation as engine
 
 DEST=OUT/'additional'
 MEL=Path('/groups/assafza_group/assafza/Omri/processed_data_23_10_2025')
@@ -122,7 +122,7 @@ def prepare_baselines():
             assert np.isfinite(x).all()
             name=tag+'_'+representation
             data=dict(name=name,kind='baseline',dataset=tag,representation=representation,patients=patients,actual_labels=[labels[p] for p in patients],positive=positive,n_patients=len(patients),n_features=x.shape[1],feature_columns=cols,rng_mode=rng_mode,sources=sources,x=x,y=np.array([labels[p] for p in patients]),definition='Pooled retained graph-node counts per patient / total retained nodes' if representation=='cell_type' else 'Historical distinct cell-type pairs only (i<j), symmetric edge count divided by all symmetric edge counts; same-type pairs omitted from features but retained in denominator')
-            if tag=='crc' and representation=='cell_type':data['definition']='Saved CRC raw-cell type frequencies, matching run_crc_singleton_classifier.py'
+            if tag=='crc' and representation=='cell_type':data['definition']='Saved CRC raw-cell type frequencies, matching cism_robustness_revision/run_crc_singleton_classifier.py'
             save_prepared(name,data)
             pd.DataFrame(x,index=patients,columns=cols).to_csv(DEST/'prepared'/f'{name}_features.csv')
 

@@ -30,7 +30,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import roc_auc_score
 
 sys.path.insert(0, str(ANALYSIS_DIR))
-from analysis.crc_characterization.plot_crc_motifs_vs_stringency import LegacyReader
+from analysis._legacy_artifact import LegacyReader
 
 ROOT = _REPO_ROOT
 GRID = [.2, .25, .3, .35, .4, .45, .5, .55, .6, .7, .75, .8]

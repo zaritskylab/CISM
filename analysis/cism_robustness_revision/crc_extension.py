@@ -22,7 +22,7 @@ if __package__ in (None, ""):
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
 from analysis.cism_robustness_revision.analyze import ROOT,OUT,patient_bootstrap,write_json
 sys.path.insert(0,str(ROOT/'analysis'))
-from analysis.permutation_controls import crc_label_permutation as crc
+from analysis.cism_robustness_revision import crc_label_permutation as crc
 
 DEST=OUT/'crc'
 from analysis._paths import CRC_PATIENT_CLASS, require_path, serialized_artifact
@@ -32,7 +32,7 @@ BASE=ROOT/'analysis/outputs/crc_label_permutation_historical/original'
 
 def prepare():
     DEST.mkdir(exist_ok=True)
-    original=json.loads(require_path(BASE/'summary.json','Original CRC label-permutation summary','Produced by analysis/permutation_controls/crc_label_permutation.py (default --output-root).').read_text())
+    original=json.loads(require_path(BASE/'summary.json','Original CRC label-permutation summary','Produced by analysis/cism_robustness_revision/crc_label_permutation.py (default --output-root).').read_text())
     require_path(ARTIFACT,'CRC 4-node CISM artifact','Not produced by analysis/; serialize the CRC 4-node CISM run to this path (tutorial layout) and re-run.')
     assert crc.digest(ARTIFACT)==original['config']['artifact_sha256']
     assert crc.digest(LABELS)==original['config']['labels_sha256']

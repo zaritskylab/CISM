@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from analysis.crc_characterization.plot_crc_motifs_vs_stringency import LegacyReader
+from analysis._legacy_artifact import LegacyReader
 
 
 ROOT = _REPO_ROOT

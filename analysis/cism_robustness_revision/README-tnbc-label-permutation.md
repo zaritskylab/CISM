@@ -95,4 +95,4 @@ The default output directory is separate, so a manually submitted run will start
 clean. No aggregate conclusions were generated from that interrupted run.
 
 
-Run `python -m analysis.permutation_controls.tnbc_label_permutation --help` from the repository root for the available arguments. Scheduler and shell launchers are not distributed.
+Run `python -m analysis.cism_robustness_revision.tnbc_label_permutation --help` from the repository root for the available arguments. Scheduler and shell launchers are not distributed.

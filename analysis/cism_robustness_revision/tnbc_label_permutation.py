@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import sklearn
-from analysis.permutation_controls import crc_label_permutation as engine
+from analysis.cism_robustness_revision import crc_label_permutation as engine
 
 ROOT = _REPO_ROOT
 ENCODING = {'Long-term survival': 'CLR', 'Short-term survival': 'DII'}
@@ -70,7 +70,7 @@ def run(args):
         raise ValueError('Saved optimum absent from the saved search candidates')
     config = dict(artifact_sha256=engine.digest(args.artifact), labels_sha256=engine.digest(args.labels),
                   code_sha256=engine.digest(__file__), evaluator_sha256=engine.digest(engine.__file__),
-                  reader_sha256=engine.digest(ROOT / 'analysis/crc_characterization/plot_crc_motifs_vs_stringency.py'),
+                  reader_sha256=engine.digest(ROOT / 'analysis/_legacy_artifact.py'),
                   grid=grid, fixed_stringency=fixed, forest_seed=0, trees=100, rng_mode='historical',
                   max_class_features=int(artifact['best_feature_conf'].max_class_features),
                   sklearn=sklearn.__version__, numpy=np.__version__, pandas=pd.__version__,

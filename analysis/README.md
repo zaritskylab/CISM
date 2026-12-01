@@ -5,7 +5,7 @@ This directory groups the revision analysis code by scientific topic. Only sourc
 Run Python modules from the repository root, for example:
 
 ```bash
-python -m analysis.permutation_controls.crc_label_permutation --help
+python -m analysis.cism_robustness_revision.crc_label_permutation --help
 python -m analysis.smore_comparison.evaluate_smore_matched --help
 python -m analysis.noise_robustness.cism_noise_robustness --help
 ```
@@ -22,11 +22,9 @@ Direct script execution is also supported. Existing output locations under `anal
 | CosMx preparation | [cosmx_preparation/](cosmx_preparation/) |
 | CRC characterization | [crc_characterization/](crc_characterization/) |
 | Marker ownership | [marker_ownership/](marker_ownership/) |
-| Melanoma characterization | [melanoma_characterization/](melanoma_characterization/) |
 | Motif clustering | [motif_clustering/](motif_clustering/) |
 | Noise robustness | [noise_robustness/](noise_robustness/) |
 | Patient level validation | [patient_level_validation/](patient_level_validation/) |
-| Permutation controls | [permutation_controls/](permutation_controls/) |
 | SMORE comparison | [smore_comparison/](smore_comparison/) |
 | Spatial density | [spatial_density/](spatial_density/) |
 | Spatial scale | [spatial_scale/](spatial_scale/) |
