@@ -109,9 +109,7 @@ pyarrow==17.0.0
 scikit-learn==1.3.2
 scipy==1.11.4
 shapely==2.0.2
-# used by analysis/ (motif_clustering, cohort_imbalance, permutation_controls, patient_level_validation)
 optuna==4.9.0
 numba==0.62.1
 umap-learn==0.5.7
-# regression tests (python -m pytest tests)
 pytest==9.1.1
