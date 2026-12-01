@@ -27,3 +27,8 @@ Run commands from the repository root. Data and generated results are not includ
 - [spillover_cluster_association.py](spillover_cluster_association.py)
 - [unidentified_neighbor_enrichment.py](unidentified_neighbor_enrichment.py)
 - [unidentified_spillover.py](unidentified_spillover.py)
+
+For the macrophage subtype analysis, use the standalone
+[subtype-enrichment workflow](README-macrophage.md):
+[macrophage_subtype_enrichment.py](macrophage_subtype_enrichment.py). It uses
+original subtype labels, the ten-motif manifest and validated instance tables.

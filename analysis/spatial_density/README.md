@@ -13,3 +13,7 @@ Run commands from the repository root. Data and generated results are not includ
 - [plot_corrected_point_null_density.py](plot_corrected_point_null_density.py)
 - [remake_100px_density_039um.py](remake_100px_density_039um.py)
 - [test_motif_point_null_wilcoxon.py](test_motif_point_null_wilcoxon.py)
+
+For S18, use the standalone [tumor-removal density workflow](README-s18.md):
+[pn_tumor_removal_density.py](pn_tumor_removal_density.py). It accepts raw cells
+and uses explicit FOV-then-patient averaging with a single pixel calibration.

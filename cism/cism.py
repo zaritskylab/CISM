@@ -437,7 +437,7 @@ class DiscoverResult:
         self._plot_number_of_motifs_versus_shared_percentage(class_to_color)
 
     def _plot_clustermap(self, percentage_th: float, class_to_color: dict, index_by: str):
-        from fastcluster import linkage as fast_linkage
+        from scipy.cluster.hierarchy import linkage
         import seaborn as sns
 
         class_to_color_func: typing.Callable[[int], str] = lambda class_id: class_to_color[class_id]
@@ -451,7 +451,7 @@ class DiscoverResult:
                                       columns=list(self.common_cells.values()),
                                       index=temp_a.index)
 
-        linkage_data = fast_linkage(clustemap_data, 'single', metric=lambda x, y: sum(
+        linkage_data = linkage(clustemap_data, 'single', metric=lambda x, y: sum(
             ((x - y) ** 2).astype(np.float32) / (x + y + 0.000001).astype(np.float32)))
 
         fg = sns.clustermap(clustemap_data.transpose(), row_cluster=False, row_linkage=linkage_data, figsize=(20, 5),

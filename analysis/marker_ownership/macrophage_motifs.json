@@ -1,0 +1,15 @@
+{
+  "description": "Macrophage-containing subset of the original 19 four-node NN/NP motifs. IDs and associations follow unidentified_post_process.ipynb; subtype labels are original annotations, not inferred clusters.",
+  "motifs": [
+    {"id": "21276842380", "association": "NN"},
+    {"id": "1672625548", "association": "NN"},
+    {"id": "20202011980", "association": "NN"},
+    {"id": "11561745772", "association": "NN"},
+    {"id": "11583232364", "association": "NN"},
+    {"id": "12110603532", "association": "NP"},
+    {"id": "2454267148", "association": "NP"},
+    {"id": "2961208588", "association": "NP"},
+    {"id": "1639021836", "association": "NP", "highlight": true},
+    {"id": "11075202540", "association": "NP"}
+  ]
+}

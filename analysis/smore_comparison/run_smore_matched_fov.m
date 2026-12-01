@@ -1,17 +1,17 @@
 function run_smore_matched_fov(input_csv, output_dir, smore_root, path_probability, max_motifs, n_train, n_score, graph_mode, random_seed, backend, is_enrich)
-% Run the official SMORE discovery functions on one matched melanoma FOV.
+% Run the published sampled/full protocol using an unchanged upstream checkout.
 
 if nargin < 4
     path_probability = 1;
 end
 if nargin < 5
-    max_motifs = 5;
+    max_motifs = 0;
 end
 if nargin < 6
-    n_train = 50;
+    n_train = 10;
 end
 if nargin < 7
-    n_score = 10;
+    n_score = 2;
 end
 if nargin < 8
     graph_mode = 'delaunay';
@@ -20,31 +20,41 @@ if nargin < 9
     random_seed = 1240;
 end
 if nargin < 10
-    backend = 'cpu';
+    backend = 'gpu';
 end
 if nargin < 11
-    is_enrich = true;
+    is_enrich = false;
 end
-if path_probability <= 0 || path_probability > 1
-    error('SMORE:BadProbability', 'Path probability must be in (0, 1]');
+if ~ismember(path_probability, [0.1, 1])
+    error('SMORE:BadProbability', 'Choose 0.1 (sampled) or 1 (full)');
 end
-if ~ismember(string(graph_mode), ["delaunay", "epsilon"])
-    error('SMORE:BadGraphMode', 'Graph mode must be delaunay or epsilon');
+if max_motifs ~= 0 || n_train ~= 10 || n_score ~= 2 || is_enrich
+    error('SMORE:BadProtocol', 'Published protocol: uncapped, train=10, score=2, enrichment=false');
 end
+if ~strcmpi(graph_mode, 'delaunay')
+    error('SMORE:BadGraphMode', 'Published protocol requires a Delaunay graph');
+end
+previous_path = path;
+restore_path = onCleanup(@() path(previous_path));
+shim_dir = fullfile(fileparts(mfilename('fullpath')), 'smore_matlab_shims');
+if any(strcmp(strsplit(path, pathsep), shim_dir))
+    rmpath(shim_dir);
+end
+clear URPEN scoreWords seedEnrichsCount;
 addpath(genpath(fullfile(smore_root, 'func')));
 if strcmpi(backend, 'gpu')
     gpu = gpuDevice();
     fprintf('Using GPU: %s\n', gpu.Name);
-    fprintf('URPEN: %s\nscoreWords: %s\nseedEnrichsCount: %s\n', ...
-        which('URPEN'), which('scoreWords'), which('seedEnrichsCount'));
     if isempty(gcp('nocreate'))
         parpool('local', 4);
     end
 elseif strcmpi(backend, 'cpu')
-    addpath(fullfile(fileparts(mfilename('fullpath')), 'smore_matlab_shims'));
+    addpath(shim_dir, '-begin');
 else
     error('SMORE:BadBackend', 'Backend must be cpu or gpu');
 end
+fprintf('URPEN: %s\nscoreWords: %s\nseedEnrichsCount: %s\n', ...
+    which('URPEN'), which('scoreWords'), which('seedEnrichsCount'));
 if ~isfolder(output_dir)
     mkdir(output_dir);
 end
@@ -85,6 +95,9 @@ opts.isChRadial = true;
 opts.disObvs = false;
 opts.cPTypes = G.Nodes.label(:, 1);
 [paths, ~, sections, weights] = URPEN(graph_struct, opts);
+if isempty(paths)
+    error('SMORE:NoPaths', 'No radial paths sampled for %s', fov);
+end
 cell_types_primary = G.Nodes.label(:, 1);
 
 shuffle.fixedTypes = 0;
@@ -128,7 +141,11 @@ rng(random_seed + 521);
     isEnrich=is_enrich, scIterMax=n_score, NREF=4, NEVAL=25, ...
     cellTypesStr=string(cell_types));
 
-save(output_mat, 'motifs', 'cell_types', 'stop_reason', 'input_csv', ...
+temporary_mat = strcat(tempname(output_dir), '.mat');
+temporary_csv = strcat(tempname(output_dir), '.csv');
+temporary_meta = strcat(tempname(output_dir), '.csv');
+cleanup = onCleanup(@() cleanup_temporary({temporary_mat, temporary_csv, temporary_meta}));
+save(temporary_mat, 'motifs', 'cell_types', 'stop_reason', 'input_csv', ...
     'smore_root', 'path_probability', 'max_motifs', 'n_train', 'n_score', ...
     'graph_mode', 'random_seed', 'backend', 'is_enrich', '-v7.3');
 rows = cell(numel(motifs), 14);
@@ -147,14 +164,26 @@ catalog = cell2table(rows, 'VariableNames', ...
      'consensus_cell_types', 'observed_znic_count', 'sampled_radial_paths', ...
      'sampled_frequency', 'path_probability', 'n_train', 'n_score', ...
      'graph_mode', 'pwm_json'});
-writetable(catalog, output_csv);
+writetable(catalog, temporary_csv);
 metadata = table(string(fov), numnodes(G), numel(paths), ...
     path_probability, max_motifs, n_train, n_score, string(graph_mode), ...
     random_seed, string(backend), is_enrich, ...
     'VariableNames', {'fov', 'graph_cells', 'sampled_radial_paths', ...
     'path_probability', 'max_motifs', 'n_train', 'n_score', 'graph_mode', ...
     'random_seed', 'backend', 'is_enrich'});
-writetable(metadata, output_meta);
+writetable(metadata, temporary_meta);
+movefile(temporary_mat, output_mat, 'f');
+movefile(temporary_csv, output_csv, 'f');
+movefile(temporary_meta, output_meta, 'f');
 fprintf('%s: %d radial paths, %d output motifs, %d significant\n', ...
     fov, numel(paths), numel(motifs), sum(catalog.significant));
+end
+
+
+function cleanup_temporary(files)
+for index = 1:numel(files)
+    if isfile(files{index})
+        delete(files{index});
+    end
+end
 end

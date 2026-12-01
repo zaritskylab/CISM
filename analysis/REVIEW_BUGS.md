@@ -5,9 +5,33 @@ Review date: 2026-11-29. Scope: everything under `analysis/`, plus a full compar
 Each item has an ID, a location, what is wrong, why it breaks, and a suggested fix. Tick the box when it's fixed.
 **[Omri branch]** means the comparison in Part 0 explains the item. **Confirmed** means a reviewer saw it happen, by running the code or checking it against the data. **Plausible** means it comes from reading the code only.
 
-Suggested order: Part 0, then Part 1 (root causes, which make most scripts runnable), then Part 2 (silent wrong results, the most important for the paper), then Parts 3 and 4.
+Current status (re-swept 2026-12-01): Parts 0 and 1 are done (O7 deferred; O4, O5, R6 skipped). All 146 remaining modules import, and `python -m pytest tests` gives 66 passed, 2 skipped. Every open item below was re-checked against the current code and is still present unless marked otherwise.
 
-Current status (after O1 and O2): `python -m pytest tests` gives 66 passed, 2 skipped. pytest itself isn't installed in `myenv310`.
+## Suggested order (2026-12-01)
+
+**Step 0: decide which folders the submission needs.** Deleting `permutation_controls/`, `melanoma_characterization/` and `cosmx_preparation/` closed or mooted 8 items at once. *`smore_comparison/` is decided (2026-12-01): it was replaced by Omri's published pipeline (O11), which closed S5, O7 and the SMORE crashes, plus the SMORE half of S4.*
+
+**Step 1: one-line silent-result fixes** (minutes each, change numbers without any error):
+1. **S1:** the absent-motif pairwise matrices count edges in one direction; symmetrize like `figures/helpers/motifs.py`.
+2. **S4 + S17:** `>=` vs CISM's `>` in the SMORE evaluators and `cohort_imbalance.select_motifs_by_label`.
+3. **S9:** `shared_fractionage` typo in the cohort-imbalance notebook.
+4. **S15:** the Optuna row label is overwritten in `split_fov_scale_experiment.py`.
+5. **S16:** filter split tiles on (patient, FOV), not FOV alone.
+6. **S10:** the sorted cell-type codebook in `composition.py` (the R3 fix made this path reachable).
+
+**Step 2: larger fixes to analyses that report numbers:**
+
+7. **S7:** tissue density assumes 2048 px, while 7 NN FOVs are 1024 px, so NN density is biased down.
+8. **S8:** density statistics: p-values against single null draws, the point null leaves out the motif's own cells, non-induced matching, and mixed pixel sizes.
+9. **S12:** absent motifs: tumor dropped, a z<0 leftover set, and `--alpha` capped at 0.05.
+10. **S5:** SMORE: dropped folds change the patient set, 1-based codes, and reversed motifs counted twice.
+11. **S13, S14:** motif_clustering cache reuse and the inferred cluster make-up.
+
+**Step 3: design decisions, not code fixes:** **S6** leakage (multi_class panels and stacking, noise AUC, cohort `optimal_auc`, CRC 14+ comparison, absent-motif AUC envelope). Either nest the selection inside the folds, or report these numbers as optimistic.
+
+**Step 4: crashes, only in scripts you'll run** (Part 3). Do one first: `patient_level_validation/build_report.py` overwrites its committed README every time it runs.
+
+**Step 5: docs and cleanup** (Part 4 and "Found in the 2026-12-01 sweep").
 
 ---
 
@@ -98,10 +122,22 @@ These are newer **on your side**. Keep them when porting (his versions are older
 **Dependencies.** His `requirements.txt` and `setup.py` are unpinned. They add `dotmotif` and `optuna` and drop `seaborn`, `pyarrow`, `torch`'s pins and others. Neither branch lists `umap-learn` or `numba`, and his drops `pyarrow`, though all three are used by `analysis/` (see R7).
 
 ### Not explained by the branch (needs Omri, or comes from the data)
-- [ ] **O7. Private-fork APIs.** These exist only in `/home/omriavit/research/CISM`, which your account can't read: `auxiliary.smore_adapter`, plus `AnalyzeMotifsResult.get_roc_auc_score_failed_equal/_failed_false/get_failed_fold_count/_positive_probability_vector` and `results.fold_failed`, used in [smore_comparison/plot_smore_cism_pipeline_auc.py:136](smore_comparison/plot_smore_cism_pipeline_auc.py#L136). `max_failed_folds=5` is silently swallowed by `**kwargs`. **Fix:** ask Omri for that code, or rewrite the script against the current API.
+- [x] **O7. Private-fork APIs.** *(moot 2026-12-01: every script that needed them was removed when `smore_comparison/` was replaced by Omri's published version)* These exist only in `/home/omriavit/research/CISM`, which your account can't read: `auxiliary.smore_adapter`, plus `AnalyzeMotifsResult.get_roc_auc_score_failed_equal/_failed_false/get_failed_fold_count/_positive_probability_vector` and `results.fold_failed`, used in [smore_comparison/plot_smore_cism_pipeline_auc.py:136](smore_comparison/plot_smore_cism_pipeline_auc.py#L136). `max_failed_folds=5` is silently swallowed by `**kwargs`. **Fix:** ask Omri for that code, or rewrite the script against the current API.
 - [x] **O8. The `FOVFOV` naming** *(resolved by R3, 2026-11-29)* is the same in both branches' `create_formatted_graph.py`. It comes from his old graph sets, so it's a data convention (see R3).
 
 ---
+
+### Ported from Omri's 2026-11-30 commits (`origin/omri-revision` at `be04c30`)
+- [x] **O9.** `cism/cism.py` `DiscoverResult._plot_clustermap` imported `fastcluster`, which is not installed or listed in any requirements file, so `plot_clustermap` crashed. It now uses `scipy.cluster.hierarchy.linkage` (Omri's fix); checked with the same custom metric.
+- [x] **O10.** `cism/helpers.run_fanmod` split one command string with `shlex`, which breaks paths containing spaces. It now passes an argument list (Omri's fix); checked by running FANMOD with spaces in the input and output folders.
+- [x] **O11.** `analysis/smore_comparison/` replaced by Omri's published SMORE pipeline: two presets (`sampled`, `full`), `settings.py`, requirements, third-party notice, and `tests/test_smore_pipeline.py`. His 19 removed scripts and `README-smore-default-pilot.md` were deleted here too, along with `tests/test_smore_matched_cohort.py`, whose module is gone. Adapted to this branch: output to `SMORE_DIR / "smore_matched"`, upstream checkout at `SMORE_SOURCE_DIR`, prepare-input defaults from `_paths.py`, and the `>` selection rule (S4). His path API (`input_path`/`output_path`) was not ported.
+
+- [x] **O12.** Omri's new analyses were ported 2026-12-01:
+  - **Standalone, unchanged:** S18 tumor-removal density (`spatial_density/pn_tumor_removal_density.py`, `README-s18.md`, `requirements-s18.txt`) and macrophage subtype enrichment (`marker_ownership/macrophage_subtype_enrichment.py`, `macrophage_motifs.json`, `README-macrophage.md`, `requirements-macrophage.txt`), with `tests/test_pn_tumor_removal_density.py` and `tests/test_macrophage_subtype_enrichment.py`.
+  - **Build on your marker_ownership modules:** `rank_dc_marker_intensity_centrality.py`, `export_all_channel_ownership_review.py`.
+  - **Dot-plot scripts:** `plot_unidentified_cluster_protein_dotplot.py`, `annotate_protein_dotplot_channels.py`, `restore_original_cluster_dotplot.py`.
+  - **Adapted:** his `output_path`/`output_root`/`input_path` became `analysis/outputs/...`, the same place the rest of marker_ownership writes. Missing inputs stop with `require_path` and a hint: the executed `unidentified_post_process.ipynb` (only in his branch, with cleared outputs), the label reference PNG (expected at `datasets/melanoma/reference_figures/protein_dotplot.png`), and the clustering run. Three scripts got the R5 argparse guard. Both READMEs now give the real shared input paths.
+  - **Checks:** all 7 scripts pass `--help` without writing files, and tests pass (110 passed, 2 skipped). Real runs on the shared data completed: S18 with 13 PN patients (paired Wilcoxon p = 0.917; 6 up, 7 down), and macrophage enrichment with 10 motifs and 45,156 background cells.
 
 ## Part 1: Root causes (fix once, unblocks many scripts)
 
@@ -209,14 +245,14 @@ These are newer **on your side**. Keep them when porting (his versions are older
   - **Fix:** add each edge to both directions (or symmetrize afterwards), the same way the baseline does.
 - [x] **S2. The chi-square and G tests are on the wrong scale.** *(moot: `permutation_controls/` deleted 2026-12-01)*
 - [x] **S3. The permutation test's observed AUC isn't comparable to its null.** *(moot: `permutation_controls/` deleted 2026-12-01; `figures/scripts/permutation_control.py` runs the original and the shuffles through the same search)*
-- [ ] **S4. CISM and SMORE use different stringency cutoffs.** (Confirmed by reading)
+- [ ] **S4. CISM and SMORE use different stringency cutoffs.** (Confirmed by reading) *(2026-12-01: SMORE part fixed. The new `evaluate_smore_matched.py` selects with `prevalence > threshold`; `build_clean_stringency_csvs.py` and `plot_smore_matched_auc.py` were removed. Still open: `select_motifs_by_label` in cohort_imbalance, the same fix as S17.)*
   - The core (both branches) keeps a motif if `patient_percentage > shared_percentage`. The SMORE evaluators use `>=`: [evaluate_smore_matched.py:133](smore_comparison/evaluate_smore_matched.py#L133), [build_clean_stringency_csvs.py:250](smore_comparison/build_clean_stringency_csvs.py#L250), and `select_motifs_by_label` in cohort_imbalance.
   - Every grid value (0.20, 0.25, …, 0.50) is exactly n/20 for NN, and 0.50 is 9/18 for NP, so the two rules select different motifs at the same nominal setting.
-  - `plot_smore_matched_auc.py:44` mixes hardcoded CISM AUCs (`>`, failed folds scored 0.5) with a `>=` point into one "FANMOD+" line.
+  - `plot_smore_matched_auc.py` mixes CISM benchmark AUCs (`>`, failed folds scored 0.5) with a `>=` point into one "FANMOD+" line. *(2026-12-01: the AUCs are no longer hardcoded; they now come from `cism_benchmark_smore_provisional_auc.csv` plus the clean-grid 0.50 point, but the two rules are still mixed.)*
   - **Fix:** use `>` everywhere, matching the core.
-- [ ] **S5. SMORE: AUCs over different patient subsets, and overlay from the wrong cohort.**
+- [x] **S5. SMORE: AUCs over different patient subsets, and overlay from the wrong cohort.** *(fixed 2026-12-01 by taking Omri's published SMORE pipeline. The scripts below were removed. The new evaluator keeps all 38 patients, scores folds without motifs 0.5 / absent-neutral / forced-wrong, and reports `failed_folds`, `valid_folds` and `auc_reportable`. A motif and its reverse count as one (`canonical_consensus`). The 1-based cell codes are intentional: SMORE reserves 0, and nothing maps them back to names any more.)*
   - [build_clean_stringency_csvs.py:160](smore_comparison/build_clean_stringency_csvs.py#L160) and `:294` drop folds with no motifs before computing AUC, so each method's AUC comes from a different, smaller patient subset. `plot_auc_stringency_clean.py` doesn't show `valid_folds`.
-  - [fuse_smore_cism_plots.py:233](smore_comparison/fuse_smore_cism_plots.py#L233) overlays **cSCC CosMx** (Responder/NonResponder) "CISM4" counts on melanoma NN/NP SMORE curves.
+  - [fuse_smore_cism_plots.py:233](smore_comparison/fuse_smore_cism_plots.py#L233) overlays **cSCC CosMx** (Responder/NonResponder) "CISM4" counts on melanoma NN/NP SMORE curves. *(2026-12-01: the CosMx producer is deleted, so this overlay can no longer run at all; remove it, see the sweep section)*
   - `prepare_smore_melanoma_matched.py:98` writes 1-based cell codes, while `plot_smore_cism_pipeline_auc.py:113` builds 0-based labels (plausible off-by-one).
   - `compact_smore_results.motif_stringency` treats A-B-C-D and D-C-B-A as different motifs.
 - [ ] **S6. Leakage that makes LOOCV results look better than they are.** (Confirmed by reading)
@@ -224,7 +260,6 @@ These are newer **on your side**. Keep them when porting (his versions are older
   - In `multi_class/confidence_stacking.py`, the meta-model's training features come from base models that saw the held-out patient's label.
   - In [noise_robustness/motif_noise_summary.py:405](noise_robustness/motif_noise_summary.py#L405) (`evaluate_stringency_auc`), the candidate pool is `discriminative_motifs*.csv` (about 19 motifs already selected on the whole cohort). Thresholds below the export's own stringency can't add motifs. `create_motif_noise_pdf_report.py` presents these as "Best AUC by Noise". The README marks this path as superseded, but it still runs.
   - [cohort_imbalance/imbalanced_bootstrap_stringency.py:356](cohort_imbalance/imbalanced_bootstrap_stringency.py#L356) reports `optimal_auc` as the best of 10 Optuna trials on the same LOOCV predictions, despite the "leakage-safe" docstring.
-  - [crc_characterization/run_crc_original_14plus_pipeline.py:153](crc_characterization/run_crc_original_14plus_pipeline.py#L153) and `create_crc_original_14plus_report.py:555` compare CISM's best AUC over the sweep against untuned baselines.
   - `absent_motifs/export_absent_motif_figure_panels.plot_auc` (63-76) plots the best trial in each stringency bin (an upper envelope).
   - **Fix:** select inside each fold (nested CV), or report these as optimistic.
 - [ ] **S7. The tissue density comparison is biased against NN only.** (Confirmed with data)
@@ -265,7 +300,7 @@ These are newer **on your side**. Keep them when porting (his versions are older
 ### cism_robustness_revision
 - [x] `additional_uncertainty.py:32` and `:158` use `ROOT/'multi_class/runtime/...'`. Line 161 uses `melanoma_tutorials/pet_data/...`. *(fixed by R1)*
 - [x] `tnbc_extension.py:112` uses `tutorials/runtime/serialized/TNBC_cism_ready.pkl`; the file is now `tutorial/runtime/serialized/TNBC/3/`. **[Omri branch]** *(fixed by R1)*
-- [ ] `additional_uncertainty.py:26` puts `analysis/` on `sys.path`, so `multi_class` resolves there, but then `multi_class.config.PROJECT_ROOT` is wrong (R2).
+- [x] `additional_uncertainty.py:26` puts `analysis/` on `sys.path`, so `multi_class` resolves there, but then `multi_class.config.PROJECT_ROOT` is wrong (R2). *(resolved by R1+R2: imports use `analysis.multi_class`, and `config.py` takes its paths from `_paths`)*
 
 ### cohort_imbalance
 - [x] `generate_imbalance_report.py`: it creates `REPORT_DIR` but writes `PANEL_CD_CSV` into the never-created `OUTPUT_DIR`. *(fixed by R5)*
@@ -273,12 +308,10 @@ These are newer **on your side**. Keep them when porting (his versions are older
 
 ### cosmx_preparation
 - [x] `run_cscc_cosmx_tutorial_pipeline.py:94` and `:104` use `REPO_ROOT/"data"` and `REPO_ROOT/"FANMOD_binaries"`. FANMOD fails and the script stops with "produced no parsed motifs". *(fixed by R1)*
-- [ ] `prepare_hnscc_cosmx_rna_cism.py:154`: FOVs missing from the TMA map become a patient named `"nan"`. At `:128` the nearest-neighbour fallback can create self-loops; the cSCC version guards against this.
+- [x] `prepare_hnscc_cosmx_rna_cism.py:154`: FOVs missing from the TMA map become a patient named `"nan"`. At `:128` the nearest-neighbour fallback can create self-loops; the cSCC version guards against this. *(moot: `cosmx_preparation/` deleted 2026-12-01)*
 
 ### crc_characterization
-- [x] `create_crc_original_14plus_report.py:33` uses `DATA = REPO_ROOT/"data/CRC_original_14plusUnidentified_full"`, which doesn't exist, and it loads at import time (R5). *(The path is fixed by R1 (now `CRC_ORIGINAL_14PLUS_GRAPHS`); the run-on-import problem is still R5.)* *(run-on-import part fixed by R5)*
-- [x] `run_crc_original_14plus_pipeline.py:83` uses `project_root/"FANMOD_binaries"` (R1). *(fixed by R1)*
-- [x] `build_class_depleted_pairwise_heatmaps.py` and `replot_original.py` were melanoma scripts misfiled here. *(deleted 2026-12-01, with 9 scripts that figures/scripts reproduces; see the folder README)*
+*Folder deleted 2026-12-01: its figures are reproduced by figures/scripts (motif_instances_vs_patient_count.py per-patient bars, motif_induced_cell_type_distribution.py) or made by hand (BioRender diagrams, napari tissue maps). `CRC_DATA_PROVENANCE.md` moved to `datasets/crc/`.*
 
 ### marker_ownership
 - [x] [plot_unidentified_motif_cluster_enrichment.py:62](marker_ownership/plot_unidentified_motif_cluster_enrichment.py#L62): the default `--notebook` is `REPO_ROOT/unidentified_post_process.ipynb`, which only exists in Omri's branch. **[Omri branch]** *(fixed by R1)*
@@ -296,7 +329,7 @@ These are newer **on your side**. Keep them when porting (his versions are older
   - The producer's default is `--top-motifs 2500`, and its default output folder name differs from the `..._tutorial_artifact` folder the consumers expect.
 
 ### multi_class
-- [ ] [config.py:7](multi_class/config.py#L7): see R2. Also, `pet_data/Melanoma/patient_class.csv` has no PP patients (20 NN / 18 NP / 13 PN), so the "all classes" variants silently run as 3 classes, and the macro and PP AUCs come out NaN.
+- [ ] *(The R2 part is fixed; the PP part below is still open.)* [config.py:7](multi_class/config.py#L7): see R2. Also, `pet_data/Melanoma/patient_class.csv` has no PP patients (20 NN / 18 NP / 13 PN), so the "all classes" variants silently run as 3 classes, and the macro and PP AUCs come out NaN.
 - [x] `reporting/generate_report.py:24` and `results.ipynb` read the labels from `melanoma_tutorials/...`. The notebook resolves its runtime folder from the current directory. *(fixed by R1)*
 - [ ] `generate_report.py:27` and the notebook leave out both confidence-stack methods, though `make_confidence_panels` presents one of them as the headline. `make_confidence_panels.py` has every metric and the confusion matrix typed in by hand.
 
@@ -314,11 +347,11 @@ These are newer **on your side**. Keep them when porting (his versions are older
 - [ ] Old CRC/TNBC outputs will be rejected as "Incompatible completed run" by the moved `crc_label_permutation.py` / `tnbc_label_permutation.py`, because the fingerprint includes the code's SHA and the files changed in the moves. Use new output roots.
 
 ### smore_comparison
-- [ ] `plot_smore_cism_pipeline_auc.py`: needs the private-fork APIs (O7). `audit_smore_auc_shift.py` and `audit_smore_provisional_permutations.py` reuse `run_cism_pipeline`, so they break too.
-- [ ] `evaluate_smore_matched.py:25`: the default `RUN_TAG = "p0.001_n0_train50_score10"` never matches `run_smore_matched_batch.py:200`, which writes `g{graph_mode}_...`. The `--source native` path uses it with no override.
-- [x] `run_smore_matched_batch.py:164`: the default `--source ROOT/external/SMORE` doesn't exist, so the `git rev-parse` crashes. The MATLAB path `/storage/modules/packages/matlab/R2023b/bin/matlab` is hardcoded. *(source path fixed by R1; the hardcoded MATLAB path is unchanged)*
+- [x] `plot_smore_cism_pipeline_auc.py`: needs the private-fork APIs (O7). *(2026-12-01: `smore_comparison/` replaced by Omri's published version.)* `audit_smore_auc_shift.py` and `audit_smore_provisional_permutations.py` reuse `run_cism_pipeline`, so they break too.
+- [x] *(moot: the run tag now comes from `settings.RunSettings.tag()`, shared by runner and evaluator; 2026-12-01: `smore_comparison/` replaced by Omri's published version.)* `evaluate_smore_matched.py:25`: the default `RUN_TAG = "p0.001_n0_train50_score10"` never matches `run_smore_matched_batch.py:200`, which writes `g{graph_mode}_...`. The `--source native` path uses it with no override.
+- [x] `run_smore_matched_batch.py:164`: the default `--source ROOT/external/SMORE` doesn't exist, so the `git rev-parse` crashes. The MATLAB path `/storage/modules/packages/matlab/R2023b/bin/matlab` is hardcoded. *(source path fixed by R1; the new runner takes MATLAB from `--matlab`, `SMORE_MATLAB` or PATH and defaults `--source` to `SMORE_SOURCE_DIR`)*
 - [x] `fuse_smore_cism_plots.py` reads `tutorial_runtime/...` (doesn't exist) and `PAPER_PAGE=/tmp/motifs_pdf/page10.png`. *(fixed by R1)*
-- [ ] `plot_smore_matched_auc.py:87` names any `path_probability < 1` output `smore_10pct_cism_auc`.
+- [x] *(2026-12-01: `smore_comparison/` replaced by Omri's published version.)* `plot_smore_matched_auc.py:87` names any `path_probability < 1` output `smore_10pct_cism_auc`.
 
 ### spatial_density
 - [x] Defaults point to `melanoma_tutorials/`: `motif_density_analysis.py:44-62`, `generate_edge_corrected_motif_density.py:28`, `generate_motif_density_report.py:35`, `generate_motif_density_complementary_report.py:31`, and `motif_density_settings.md`. **[Omri branch]** *(fixed by R1)*
@@ -326,9 +359,9 @@ These are newer **on your side**. Keep them when porting (his versions are older
 ### spatial_scale
 - [x] `final_fov_scale_tests.py:32` reads `asymmetric_stringency/` from `RUNTIME`, but `tutorial/cism_tutorial.py:434` writes it to `tutorial/runtime/asymmetric_stringency`. *(fixed by R1)*
 - [ ] `compile_split_fov_final_report.py:158` reads `motif_patient_enrichment_counts_native_vs_split2.csv`, which nothing produces.
-- [ ] Split and crop take `MOTIF_SIZE=4` from `multi_class.config`. If the native reference is the 3-node artifact, motif IDs never overlap and retention reads 0 with no error (plausible).
+- [x] Split and crop take `MOTIF_SIZE=4` from `multi_class.config`. If the native reference is the 3-node artifact, motif IDs never overlap and retention reads 0 with no error (plausible). *(resolved by R1: the native reference is now the 4-node `MELANOMA_ARTIFACT`, the same size as split/crop)*
 - [ ] `crop_fov_scale_experiment.py:333` and `:382`: the summarize stage ignores `--labels`.
-- [ ] `plot_cropped_fov_compact_summary.py:27` imports the whole crop module, which drags in `multi_class`, but only uses `artifact_path`.
+- [x] `plot_cropped_fov_compact_summary.py:27` imports the whole crop module, which drags in `multi_class`, but only uses `artifact_path`. *(resolved by R2: the `multi_class` import now works)*
 
 ---
 
@@ -337,11 +370,17 @@ These are newer **on your side**. Keep them when porting (his versions are older
 - [ ] `cism_robustness_revision/reference_mapping.py` reads `artifact['common_cells_type']`, a key the tutorial artifacts don't have.
 - [ ] `cism_robustness_revision/crc_extension.py` and `tnbc_extension.py` assert sha256 checksums of Omri's historical permutation summaries, so they will fail with summaries made from your artifacts.
 - [ ] `spatial_density/motif_density_analysis.py` needs `analysis/outputs/notebook03_selected_discriminative_motifs.csv`, which no script in this repo produces (Omri exported it from his notebook 03). It is read even when `--motif-ids` is given.
-- [ ] Locations added locally (not in `_paths.py`):
+- [x] Locations added locally (not in `_paths.py`): *(closed 2026-12-01: the CosMx one is moot, and the SMORE ones are documented under O7 and S5)*
   - `COSMX_RUNTIME/hnscc_cosmx/reconstructed_rna_subtypes` (the HNSCC producer and consumer agree on it)
   - `SMORE_DIR/omri_cism_fork` (O7)
   - `SMORE_DIR/motifs_pdf_page10.png`
 - [x] `multi_class/reporting/generate_report.py` has no argparse either: running it with `--help` writes a report (add to R5). *(fixed by R5)*
+
+### Found in the 2026-12-01 sweep
+- [x] `analysis/README.md` topic table still links the deleted `cosmx_preparation/`. *(row removed 2026-12-01)*
+- [x] *(done 2026-12-01: the overlay script was removed with the SMORE replacement, and both constants were deleted)* `_paths.py` still defines `COSMX_SOURCE` and `COSMX_RUNTIME`. The only user is `smore_comparison/fuse_smore_cism_plots.py`, whose "CISM4" overlay reads CosMx pipeline outputs that can no longer be produced, so its `require_path` check always fails. Remove the overlay and the two constants.
+- [x] `source_layout.json` still lists 49 targets that don't exist (Omri-only root files, plus the deleted `analysis/cosmx_preparation`). *(file deleted 2026-12-01; Omri's layout is still recorded in `origin/omri-revision`)*
+- Re-checked and still present: every other open item in Parts 2-4. All 146 modules import; tests pass.
 
 ## Part 4: Low priority and docs
 
@@ -354,8 +393,8 @@ These are newer **on your side**. Keep them when porting (his versions are older
   - `final_fov_scale_tests.py:459`
 - [ ] **READMEs refer to launchers that weren't brought over:** `run_all.sh`, `run_motif_noise_summary.sh` (`report_cism_noise_robustness.py:620`), and `.venv-noise`. Command blocks were left empty in `README-crc-label-permutation.md`, `README-tnbc-label-permutation.md` and `README-motif-noise.md` (lines 3-8, 69-71).
 - [ ] The TNBC README says the fixed optimum is 0.4404145. The current artifact gives 0.4323220 (trials 0 and 2 tie at AUC 0.847619). The code uses the artifact value, so only the docs are wrong.
-- [ ] [README.md](README.md) says to run `python -m pytest tests`, which needs `pytest`, and the `-m` examples hit R4.
-- [ ] `source_layout.json` lists 54 targets that aren't in this branch. These are the Omri-only root files: `GCN/`, `CISM_on_CRC.ipynb`, `melanoma_tutorials/`, `multi_class/`, `pairwise/`, `tutorials/`, `setup.py`, the old `cism/*` leftovers and others.
+- [x] [README.md](README.md) says to run `python -m pytest tests`, which needs `pytest`, and the `-m` examples hit R4. *(fixed by R4 + R7: pytest is in requirements and installed, and `-m` works)*
+- [x] `source_layout.json` lists 54 targets that aren't in this branch. These are the Omri-only root files: `GCN/`, `CISM_on_CRC.ipynb`, `melanoma_tutorials/`, `multi_class/`, `pairwise/`, `tutorials/`, `setup.py`, the old `cism/*` leftovers and others. *(file deleted 2026-12-01)*
 
 ---
 

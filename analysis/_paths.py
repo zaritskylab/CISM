@@ -47,9 +47,6 @@ CRC_GRAPHS = PET_DATA / "CRC"
 CRC_ORIGINAL_14PLUS_GRAPHS = PET_DATA / "CRC_original_14plusUnidentified_full"
 CRC_RUNTIME = RUNTIME / "crc"
 
-# CosMx (prepared graph datasets live next to the other graph datasets).
-COSMX_SOURCE = DATASETS / "cosmx"
-COSMX_RUNTIME = RUNTIME / "cosmx"
 
 # SMORE comparison: SMORE outputs, and the SMORE source checkout used by the batch runner.
 SMORE_DIR = RUNTIME / "smore"

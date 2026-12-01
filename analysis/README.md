@@ -19,7 +19,6 @@ Direct script execution is also supported. Existing output locations under `anal
 | Absent motifs | [absent_motifs/](absent_motifs/) |
 | CISM robustness revision | [cism_robustness_revision/](cism_robustness_revision/) |
 | Cohort imbalance | [cohort_imbalance/](cohort_imbalance/) |
-| CosMx preparation | [cosmx_preparation/](cosmx_preparation/) |
 | Marker ownership | [marker_ownership/](marker_ownership/) |
 | Motif clustering | [motif_clustering/](motif_clustering/) |
 | Noise robustness | [noise_robustness/](noise_robustness/) |

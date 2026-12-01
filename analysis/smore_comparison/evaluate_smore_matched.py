@@ -8,8 +8,6 @@ if __package__ in (None, ""):
     import sys as _sys
     from pathlib import Path as _Path
     _sys.path.insert(0, str(_Path(__file__).resolve().parents[2]))
-from analysis._paths import ANALYSIS_DIR, REPO_ROOT as _REPO_ROOT
-
 
 import argparse
 from pathlib import Path
@@ -19,10 +17,10 @@ import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import roc_auc_score
 
-
-ROOT = _REPO_ROOT
-OUTPUT = ROOT / "analysis/outputs/smore_matched"
-RUN_TAG = "p0.001_n0_train50_score10"
+from analysis.smore_comparison.settings import (
+    CATALOG_COLUMNS, DEFAULT_OUTPUT, MODES, RunSettings, check_outputs,
+    load_settings, read_fov_outputs, validate_manifest,
+)
 THRESHOLDS = (0.20, 0.25, 0.30, 0.35, 0.40, 0.42, 0.44, 0.46, 0.48, 0.50)
 LABELS = ("NN", "NP")
 
@@ -35,78 +33,29 @@ def canonical_consensus(value: str) -> str:
     return "-".join(min(parts, reverse))
 
 
-def validate_manifest(manifest: pd.DataFrame) -> pd.DataFrame:
-    required = {"patient", "class", "fov"}
-    if not required.issubset(manifest.columns):
-        raise ValueError(f"Manifest missing {required - set(manifest.columns)}")
-    if len(manifest) != 76 or manifest.fov.nunique() != 76:
-        raise ValueError("Expected exactly 76 distinct FOVs")
-    patients = manifest[["patient", "class"]].drop_duplicates()
-    if patients.patient.nunique() != 38:
-        raise ValueError("Expected exactly 38 distinct patients")
-    if patients.groupby("class").patient.nunique().to_dict() != {"NN": 20, "NP": 18}:
-        raise ValueError("Expected 20 NN and 18 NP patients")
-    if manifest.groupby("patient")["class"].nunique().max() != 1:
-        raise ValueError("A patient has conflicting class labels")
-    return patients.sort_values("patient")
-
-
-def check_outputs(manifest: pd.DataFrame, run_dir: Path) -> pd.DataFrame:
-    rows = []
+def load_catalog(manifest: pd.DataFrame, run_dir: Path, settings: RunSettings,
+                 backend: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    catalogs, denominators = [], []
     for row in manifest.itertuples(index=False):
-        mat = run_dir / f"{row.fov}.mat"
-        catalog = run_dir / f"{row.fov}_motifs.csv"
-        metadata = run_dir / f"{row.fov}_metadata.csv"
-        rows.append({"fov": row.fov, "mat": mat.is_file(),
-                     "catalog": catalog.is_file(), "metadata": metadata.is_file()})
-    return pd.DataFrame(rows)
-
-
-def load_catalog(
-    manifest: pd.DataFrame, run_dir: Path, path_probability: float = 0.001,
-    n_train: int = 50, n_score: int = 10,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    catalogs = []
-    denominators = []
-    for row in manifest.itertuples(index=False):
-        catalog = pd.read_csv(run_dir / f"{row.fov}_motifs.csv")
-        if len(catalog):
-            if not (catalog.fov == row.fov).all():
-                raise ValueError(f"FOV mismatch in {row.fov} catalog")
-            if not np.isclose(catalog.path_probability.to_numpy(dtype=float), path_probability).all():
-                raise ValueError(f"Unexpected sampling probability for {row.fov}")
-            if not ((catalog.n_train == n_train) & (catalog.n_score == n_score)).all():
-                raise ValueError(f"Unexpected SMORE parameters for {row.fov}")
-        meta_file = run_dir / f"{row.fov}_metadata.csv"
-        if meta_file.is_file():
-            meta = pd.read_csv(meta_file)
-            if len(meta) != 1 or meta.fov.iloc[0] != row.fov:
-                raise ValueError(f"Invalid metadata for {row.fov}")
-            denominator = int(meta.sampled_radial_paths.iloc[0])
-        elif len(catalog):
-            # The first submitted tasks predate the separate metadata file.
-            denominator = int(catalog.sampled_radial_paths.iloc[0])
-        else:
-            raise ValueError(f"{row.fov} has no motifs and no path-count metadata")
-        if denominator <= 0:
-            raise ValueError(f"No sampled paths for {row.fov}")
-        if len(catalog) and not (catalog.sampled_radial_paths == denominator).all():
-            raise ValueError(f"Inconsistent path counts for {row.fov}")
+        graph_cells = int(row.graph_vertices) if "graph_vertices" in manifest else None
+        catalog, meta = read_fov_outputs(run_dir, row.fov, settings, backend, graph_cells)
         denominators.append({"patient": row.patient, "fov": row.fov,
-                             "sampled_radial_paths": denominator})
-        if len(catalog):
+                             "sampled_radial_paths": int(meta.sampled_radial_paths)})
+        if not catalog.empty:
             catalog["patient"] = row.patient
             catalog["class"] = manifest.loc[manifest.fov == row.fov, "class"].iloc[0]
             catalogs.append(catalog)
-    if not catalogs:
-        raise ValueError("No SMORE motifs were discovered")
-    return pd.concat(catalogs, ignore_index=True), pd.DataFrame(denominators)
+    if catalogs:
+        combined = pd.concat(catalogs, ignore_index=True)
+    else:
+        combined = pd.DataFrame(columns=[*CATALOG_COLUMNS, "patient", "class"])
+    return combined, pd.DataFrame(denominators)
 
 
 def patient_features(catalog: pd.DataFrame, denominators: pd.DataFrame) -> pd.DataFrame:
     significant = catalog[catalog.p_value < 0.05].copy()
     if significant.empty:
-        raise ValueError("No statistically significant SMORE motifs")
+        return pd.DataFrame(columns=["patient", "feature", "observed_count", "frequency"])
     significant["feature"] = significant.consensus_cell_types.map(canonical_consensus)
     counts = (significant.groupby(["patient", "feature"], observed=True)
               .observed_znic_count.sum().rename("observed_count"))
@@ -130,7 +79,8 @@ def select_train_features(
     summary = summary[summary.feature.isin(exclusive[exclusive == 1].index)].copy()
     class_sizes = labels.value_counts()
     summary["prevalence"] = summary.n_patients / summary["class"].map(class_sizes)
-    summary = summary[summary.prevalence >= threshold]
+    # strictly above the stringency, matching CISM's selection rule (patient_percentage > shared_percentage)
+    summary = summary[summary.prevalence > threshold]
     summary = summary.sort_values(
         ["class", "prevalence", "n_patients", "mean_frequency", "feature"],
         ascending=[True, False, False, False, True],
@@ -146,8 +96,15 @@ def evaluate(
     max_per_class: int, max_failed: int,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     labels = patients.set_index("patient")["class"]
-    pivot = features.pivot_table(index="patient", columns="feature", values="frequency", fill_value=0)
-    pivot = pivot.reindex(index=labels.index, fill_value=0)
+    if max_per_class < 1 or max_failed < 0:
+        raise ValueError("Feature cap must be positive and failed-fold allowance nonnegative")
+    if not thresholds or any(not np.isfinite(t) for t in thresholds):
+        raise ValueError("Provide finite thresholds")
+    if features.empty:
+        pivot = pd.DataFrame(index=labels.index)
+    else:
+        pivot = features.pivot_table(index="patient", columns="feature", values="frequency", fill_value=0)
+        pivot = pivot.reindex(index=labels.index, fill_value=0)
     fold_rows = []
     summary_rows = []
     for threshold in thresholds:
@@ -200,35 +157,45 @@ def evaluate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, default=OUTPUT)
-    parser.add_argument("--run-tag", default=RUN_TAG)
-    parser.add_argument("--path-probability", type=float, default=0.001)
-    parser.add_argument("--n-train", type=int, default=50)
-    parser.add_argument("--n-score", type=int, default=10)
-    parser.add_argument("--status", action="store_true", help="Only report completed FOV outputs")
+    parser.add_argument("--mode", choices=MODES, required=True)
+    parser.add_argument("--backend", choices=("gpu", "cpu"), default="gpu")
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--status", action="store_true", help="Report extraction coverage without fitting")
+    parser.add_argument("--thresholds", type=float, nargs="+", default=THRESHOLDS,
+                        help="Ascending stringencies; use --thresholds 0.35 for the sensitivity check")
     parser.add_argument("--max-features-per-class", type=int, default=30)
     parser.add_argument("--max-failed-folds", type=int, default=5)
     args = parser.parse_args()
-    manifest = pd.read_csv(args.output_dir / "cohort_fovs.csv")
-    patients = validate_manifest(manifest)
-    run_dir = args.output_dir / "runs" / args.run_tag
-    status = check_outputs(manifest, run_dir)
-    complete = status.mat & status.catalog
-    print(f"Complete FOVs: {complete.sum()}/76; patients: {len(patients)} (20 NN, 18 NP)")
-    if args.status:
-        print(status.loc[~complete, "fov"].to_string(index=False))
-        return
-    if not complete.all():
-        raise RuntimeError("SMORE extraction incomplete; AUC withheld. Use --status to inspect missing FOVs.")
-    catalog, denominators = load_catalog(manifest, run_dir, args.path_probability,
-                                         args.n_train, args.n_score)
-    features = patient_features(catalog, denominators)
-    summary, folds = evaluate(features, patients, THRESHOLDS,
-                              args.max_features_per_class, args.max_failed_folds)
-    summary.to_csv(run_dir / "smore_matched_auc.csv", index=False)
-    folds.to_csv(run_dir / "smore_matched_fold_predictions.csv", index=False)
-    features.to_csv(run_dir / "smore_matched_patient_features.csv", index=False)
-    print(summary.to_string(index=False))
+    try:
+        settings = load_settings(args.mode)
+        manifest = pd.read_csv(args.output_dir / "cohort_fovs.csv")
+        patients = validate_manifest(manifest)
+        run_dir = args.output_dir / "runs" / settings.tag(args.backend)
+        status = check_outputs(manifest, run_dir)
+        complete = status.mat & status.catalog & status.metadata
+        print(f"{settings.mode}/{args.backend}: complete FOVs {complete.sum()}/76")
+        if args.status:
+            print(status.loc[~complete].to_string(index=False))
+            return
+        if not complete.all():
+            raise ValueError("SMORE extraction incomplete; AUC withheld. Use --status for coverage")
+        thresholds = tuple(args.thresholds)
+        if any(not np.isfinite(t) or not 0 <= t <= 1 for t in thresholds):
+            raise ValueError("Stringencies must be finite and between 0 and 1")
+        if list(thresholds) != sorted(set(thresholds)):
+            raise ValueError("Stringencies must be strictly increasing")
+        catalog, denominators = load_catalog(manifest, run_dir, settings, args.backend)
+        features = patient_features(catalog, denominators)
+        summary, folds = evaluate(features, patients, thresholds,
+                                  args.max_features_per_class, args.max_failed_folds)
+        # Keep a single-threshold sensitivity separate from the main sweep.
+        stem = "smore_matched" if thresholds == THRESHOLDS else "smore_sensitivity_" + "_".join(f"{t:g}" for t in thresholds)
+        summary.to_csv(run_dir / f"{stem}_auc.csv", index=False)
+        folds.to_csv(run_dir / f"{stem}_fold_predictions.csv", index=False)
+        features.to_csv(run_dir / f"{stem}_patient_features.csv", index=False)
+        print(summary.to_string(index=False))
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"{exc}\n")
 
 
 if __name__ == "__main__":
