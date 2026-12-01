@@ -1,7 +1,7 @@
 """Reader for serialized CISM artifacts that needs no CISM package import.
 
-Moved from analysis/crc_characterization/plot_crc_motifs_vs_stringency.py (deleted 2026-12-01), unchanged. Used by
-the CRC characterization scripts and analysis/cism_robustness_revision/crc_label_permutation.py.
+Moved from analysis/crc_characterization/plot_crc_motifs_vs_stringency.py (both deleted 2026-12-01), unchanged.
+Used by analysis/cism_robustness_revision/crc_label_permutation.py.
 """
 import pickle
 
