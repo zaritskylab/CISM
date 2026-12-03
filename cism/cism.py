@@ -538,6 +538,28 @@ class GetMotifsResult:
 
         return {self.classes[0]: group_a_motifs, self.classes[1]: group_b_motifs}
 
+    def get_composition_feature_maps(self, switched_compositions: list = None) -> typing.Tuple[dict, dict]:
+        """Feature maps for measuring what the discriminative motifs' spatial structure adds over their cell type
+        composition: (motifs_patient_map, cell_type_composition_patient_map), test patient -> feature list, as
+        FeatureConfiguration takes them for analyze_motifs.
+
+        Every discriminative motif (the union over the leave-one-out folds) is replaced by its cell type composition
+        (colors_vec_hash); motifs sharing a composition become one feature. The compositions in switched_compositions
+        are not replaced: they are left out and all the discriminative motifs inducing them are used instead (the
+        hybrid representation). switched_compositions=None gives the composition-only baseline. Every test patient
+        gets the same features. The feature order (which the Random Forest depends on) is the paper's: motifs in
+        all_motif_features order, compositions as list(set(...)) of theirs taken in that order.
+        """
+        switched = set(switched_compositions or [])
+        motif_hash = self.motif_to_cells_identity_hash
+        motifs = [motif_id for motif_id in self.all_motif_features if motif_hash[motif_id] in switched]
+        compositions = list(set(motif_hash[motif_id] for motif_id in self.all_motif_features
+                                if motif_hash[motif_id] not in switched))
+
+        test_patients = self.motif_space_features['test_patient_id']
+        return ({patient: list(motifs) for patient in test_patients},
+                {patient: list(compositions) for patient in test_patients})
+
     def get_motifs_mean_weight(self):
         discriminator = self.discriminator
         relevant_patients = discriminator.get_patients_class(self.classes)

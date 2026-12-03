@@ -9,6 +9,7 @@ classes' cell type frequencies, one pair of values per cell type, with its p-val
 Usage, from the repo root:
     python figures/scripts/cell_type_distribution_across_patients.py --dataset glioma
     python figures/scripts/cell_type_distribution_across_patients.py --dataset melanoma --classes NN PN
+    python figures/scripts/cell_type_distribution_across_patients.py --dataset melanoma --orientation horizontal
     python figures/scripts/cell_type_distribution_across_patients.py                    # every dataset with graphs
 """
 import argparse
@@ -32,6 +33,9 @@ GRAPH_DATASETS = [key for key, config in DATASETS.items() if config.graphs_dir i
 
 BARS_WIDTH = 0.8  # of one cell type's slot, shared by its class bars
 DECIMALS = 2  # of the reported correlation and p-value
+ORIENTATIONS = ('vertical', 'horizontal')
+# where the bars are shortest: the cell types are in descending frequency, left to right or top to bottom
+LEGEND_LOC = {'vertical': 'upper right', 'horizontal': 'lower right'}
 
 
 def cell_type_frequencies(dataset_key: str, labels: list) -> pd.DataFrame:
@@ -55,36 +59,58 @@ def spearman_between_classes(frequencies: pd.DataFrame) -> dict:
 
 
 def plot_cell_type_distribution(dataset_key: str, labels: list, ax: plt.Axes = None,
-                                frequencies: pd.DataFrame = None) -> plt.Figure:
-    """Draws into ax when given (a multi-panel figure), else into a new figure; frequencies skips re-reading graphs."""
+                                frequencies: pd.DataFrame = None, orientation: str = 'vertical') -> plt.Figure:
+    """Draws into ax when given (a multi-panel figure), else into a new figure; frequencies skips re-reading graphs.
+
+    orientation 'vertical': cell types along x, bars going up; 'horizontal': cell types along y (the first one on top),
+    bars going right. Either way the cell types keep frequencies' order and the legend sits where the bars are shortest.
+    """
+    if orientation not in ORIENTATIONS:
+        raise ValueError(f'orientation must be one of {ORIENTATIONS}, got {orientation!r}')
+    horizontal = orientation == 'horizontal'
     if frequencies is None:
         frequencies = cell_type_frequencies(dataset_key, labels)
-    x = np.arange(len(frequencies))
+    positions = np.arange(len(frequencies))
     width = BARS_WIDTH / len(frequencies.columns)
 
     if ax is None:
-        fig, ax = plt.subplots(figsize=(11, 5))
+        fig, ax = plt.subplots(figsize=(7, 0.35 * len(frequencies) + 1.5) if horizontal else (11, 5))
     else:
         fig = ax.figure
     for i, patient_class in enumerate(frequencies.columns):
         offset = (i - (len(frequencies.columns) - 1) / 2) * width
-        ax.bar(x + offset, frequencies[patient_class], width=width, color=CLASS_COLORS[patient_class], linewidth=0,
-               label=patient_class)
-    ax.set_xticks(x, frequencies.index, rotation=90, fontsize=10)
-    ax.set_xlim(-0.7, len(x) - 0.3)
-    ax.set_xlabel('Cell type')
-    ax.set_ylabel('Frequency')
-    ax.legend(loc='upper right', frameon=False, fontsize=12.5)
-    ax.grid(axis='y', color=GRID_COLOR, linewidth=0.8)
+        draw_bars = ax.barh if horizontal else ax.bar
+        draw_bars(positions + offset, frequencies[patient_class], width, color=CLASS_COLORS[patient_class],
+                  linewidth=0, label=patient_class)
+    if horizontal:
+        ax.set_yticks(positions, frequencies.index, fontsize=10)
+        ax.set_ylim(len(positions) - 0.3, -0.7)  # the first cell type on top
+        ax.set_ylabel('Cell type')
+        ax.set_xlabel('Frequency')
+    else:
+        ax.set_xticks(positions, frequencies.index, rotation=90, fontsize=10)
+        ax.set_xlim(-0.7, len(positions) - 0.3)
+        ax.set_xlabel('Cell type')
+        ax.set_ylabel('Frequency')
+    ax.legend(loc=LEGEND_LOC[orientation], frameon=False, fontsize=12.5)
+    ax.grid(axis='x' if horizontal else 'y', color=GRID_COLOR, linewidth=0.8)
     ax.set_axisbelow(True)
 
     return fig
+
+
+def orientation_tag(orientation: str) -> str:
+    """'_horizontal' for horizontal bars, so they don't overwrite the vertical figure; '' for vertical."""
+    return '' if orientation == 'vertical' else f'_{orientation}'
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--dataset', nargs='+', choices=GRAPH_DATASETS, default=GRAPH_DATASETS)
     parser.add_argument('--classes', nargs=2, help="the two classes to compare (default: the dataset's default pair)")
+    parser.add_argument('--orientation', choices=ORIENTATIONS, default='vertical',
+                        help="bars going up (cell types along x) or right (cell types along y); horizontal figures get "
+                             "a '_horizontal' suffix")
     parser.add_argument('--formats', nargs='+', default=['png', 'pdf'])
     args = parser.parse_args()
     if args.classes and len(args.dataset) > 1:
@@ -110,8 +136,8 @@ def main():
                        'p_value': f"{spearman['p_value']:.{DECIMALS}g}"}]).to_csv(spearman_path, index=False)
         print(f'saved {spearman_path}')
 
-        fig = plot_cell_type_distribution(dataset_key, labels, frequencies=frequencies)
-        for path in save_figure(fig, dataset_key, name, formats=args.formats):
+        fig = plot_cell_type_distribution(dataset_key, labels, frequencies=frequencies, orientation=args.orientation)
+        for path in save_figure(fig, dataset_key, name + orientation_tag(args.orientation), formats=args.formats):
             print(f'saved {path}')
         plt.close(fig)
 

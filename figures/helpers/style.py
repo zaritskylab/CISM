@@ -34,6 +34,9 @@ CLASS_CMAPS = {
     'DII': 'Reds',
 }
 MOTIF_SIZE_COLORS = {3: '#3F9E3F', 4: '#7B2FBE', 5: '#D9822B'}  # as in the published melanoma panels
+# the cell type compositions / motifs a figure singles out, in their numbering (I, II, ...): green then orange, as in
+# the published Figure 4
+HIGHLIGHT_COLORS = ('#1E8A3C', '#EE8556', '#7B2FBE', '#1F6FC5')
 CUTOFF_COLOR = '#8FBF6F'
 ANNOTATION_COLOR = '#52514E'
 GRID_COLOR = '#E6E5E1'

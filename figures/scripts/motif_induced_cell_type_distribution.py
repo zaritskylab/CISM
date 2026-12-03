@@ -15,6 +15,7 @@ saved as <figure name>.csv.
 Usage, from the repo root:
     python figures/scripts/motif_induced_cell_type_distribution.py --dataset crc
     python figures/scripts/motif_induced_cell_type_distribution.py --dataset melanoma --classes PN NP
+    python figures/scripts/motif_induced_cell_type_distribution.py --dataset crc --orientation horizontal
 """
 import argparse
 import sys
@@ -25,7 +26,8 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from cell_type_distribution_across_patients import plot_cell_type_distribution
+from cell_type_distribution_across_patients import (LEGEND_LOC, ORIENTATIONS, orientation_tag,
+                                                    plot_cell_type_distribution)
 from figures.helpers.datasets import DATASETS, MOTIF_DATASETS, class_labels, classes_tag, optimal_run
 from figures.helpers.motifs import load_discriminator, motif_induced_cell_type_frequencies
 from figures.helpers.style import apply_style, results_dir, save_figure
@@ -41,6 +43,9 @@ def main():
     parser.add_argument('--stringency', type=float, help="default: the dataset's")
     parser.add_argument('--max-class-features', type=int, help="default: the dataset's")
     parser.add_argument('--n-jobs', type=int, default=4)
+    parser.add_argument('--orientation', choices=ORIENTATIONS, default='vertical',
+                        help="bars going up (cell types along x) or right (cell types along y); horizontal figures get "
+                             "a '_horizontal' suffix")
     parser.add_argument('--formats', nargs='+', default=['png', 'pdf'])
     args = parser.parse_args()
     config = DATASETS[args.dataset]
@@ -66,13 +71,13 @@ def main():
     print(f'saved {table_path}')
 
     apply_style()
-    fig = plot_cell_type_distribution(args.dataset, labels, frequencies=frequencies)
+    fig = plot_cell_type_distribution(args.dataset, labels, frequencies=frequencies, orientation=args.orientation)
     ax = fig.axes[0]
     handles, _ = ax.get_legend_handles_labels()
     ax.legend(handles, [f"{label} (n = {motif_counts[label]} motif{'' if motif_counts[label] == 1 else 's'})"
                         for label in labels],
-              loc='upper right', frameon=False, fontsize=12.5)
-    for path in save_figure(fig, args.dataset, name, formats=args.formats):
+              loc=LEGEND_LOC[args.orientation], frameon=False, fontsize=12.5)
+    for path in save_figure(fig, args.dataset, name + orientation_tag(args.orientation), formats=args.formats):
         print(f'saved {path}')
     plt.close(fig)
 

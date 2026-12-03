@@ -45,12 +45,19 @@ def load_discriminator(config: DatasetConfig, motif_size: int, n_jobs: int) -> T
     return TissueStateDiscriminativeMotifs(cism=cism, common_cells_type=config.cells_type, **tissue_state_kwargs(config))
 
 
-def hard_discriminative_fc(labels: list, stringency: float, max_class_features: int) -> HardDiscriminativeFC:
+def hard_discriminative_fc(labels: list, stringency: float, max_class_features: int,
+                           motifs_patient_map: dict = None,
+                           cell_type_composition_patient_map: dict = None) -> HardDiscriminativeFC:
     """CISM's hard-discriminative motif selection: motifs found in one class's patients only, carried by more than the
-    stringency fraction of them, the max_class_features most frequent per class."""
+    stringency fraction of them, the max_class_features most frequent per class.
+
+    With both patient maps (GetMotifsResult.get_composition_feature_maps), analyze_motifs uses those fixed features
+    per test patient instead of selecting motifs in each fold."""
     return HardDiscriminativeFC(labels=labels, extract_by=DiscriminativeFeatureKey.STRUCTURE_AND_CELL_IDENTITIES,
                                 use_cells_type_composition=False, use_motifs=True,
-                                shared_percentage=float(stringency), max_class_features=max_class_features)
+                                shared_percentage=float(stringency), max_class_features=max_class_features,
+                                motifs_patient_map=motifs_patient_map,
+                                cell_type_composition_patient_map=cell_type_composition_patient_map)
 
 
 def discriminative_motifs(discriminator: TissueStateDiscriminativeMotifs, labels: list, stringency: float,
