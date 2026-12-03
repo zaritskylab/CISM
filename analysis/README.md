@@ -22,7 +22,6 @@ Direct script execution is also supported. Existing output locations under `anal
 | Marker ownership | [marker_ownership/](marker_ownership/) |
 | Motif clustering | [motif_clustering/](motif_clustering/) |
 | Noise robustness | [noise_robustness/](noise_robustness/) |
-| Patient level validation | [patient_level_validation/](patient_level_validation/) |
 | SMORE comparison | [smore_comparison/](smore_comparison/) |
 | Spatial density | [spatial_density/](spatial_density/) |
 | Spatial scale | [spatial_scale/](spatial_scale/) |
