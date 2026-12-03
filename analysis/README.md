@@ -1,0 +1,32 @@
+# Paper revision analyses
+
+This directory groups the revision analysis code by scientific topic. Only source code, cleared notebooks, requirements, and usage documentation are included. Input datasets, serialized CISM objects, caches, intermediate tables, generated plots, and reports remain external. Shell scripts and scheduler launchers are excluded.
+
+Run Python modules from the repository root, for example:
+
+```bash
+python -m analysis.cism_robustness_revision.crc_label_permutation --help
+python -m analysis.smore_comparison.evaluate_smore_matched --help
+python -m analysis.noise_robustness.cism_noise_robustness --help
+```
+
+Direct script execution is also supported. Existing output locations under `analysis/outputs/`, `analysis/reports/`, and tutorial runtime directories are preserved. Supply the input paths required by each command; some scripts retain the original cluster paths and environment defaults. Plotting/report builders consume external saved results and are included as source code only. Scripts that parse historical notebook outputs require a separate executed notebook; for example, pass it using `plot_unidentified_motif_cluster_enrichment.py --notebook PATH`.
+
+## Topics
+
+| Topic | Code |
+| --- | --- |
+| Absent motifs | [absent_motifs/](absent_motifs/) |
+| CISM robustness revision | [cism_robustness_revision/](cism_robustness_revision/) |
+| Cohort imbalance | [cohort_imbalance/](cohort_imbalance/) |
+| Marker ownership | [marker_ownership/](marker_ownership/) |
+| Motif clustering | [motif_clustering/](motif_clustering/) |
+| Noise robustness | [noise_robustness/](noise_robustness/) |
+| SMORE comparison | [smore_comparison/](smore_comparison/) |
+| Spatial density | [spatial_density/](spatial_density/) |
+| Spatial scale | [spatial_scale/](spatial_scale/) |
+
+
+## Validation
+
+Install the project dependencies from `requirements.txt` (it includes `pytest` and the analysis-only packages `optuna`, `numba` and `umap-learn`), then run `python -m pytest tests` from the repository root. Additional noise-analysis dependencies are listed in [noise_robustness/requirements-motif-noise.txt](noise_robustness/requirements-motif-noise.txt). Raw-data and historical-artifact checks require the separately stored source data.

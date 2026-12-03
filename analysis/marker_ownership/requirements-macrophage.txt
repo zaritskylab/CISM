@@ -1,0 +1,4 @@
+# Standalone subtype enrichment; no protein-expression clustering required.
+numpy>=1.23
+pandas>=1.5
+matplotlib>=3.6

@@ -1,0 +1,11 @@
+{
+  "mode": "full",
+  "path_probability": 1.0,
+  "graph_mode": "delaunay",
+  "max_motifs": 0,
+  "n_train": 10,
+  "n_score": 2,
+  "random_seed": 1240,
+  "is_enrich": false,
+  "smore_commit": "580338e5ffd473a011d9f1a658df138a42824417"
+}

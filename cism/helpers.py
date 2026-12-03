@@ -1,7 +1,6 @@
 import base64
 import pickle
 from pathlib import Path
-import shlex
 
 from tqdm.autonotebook import tqdm
 import subprocess
@@ -10,6 +9,8 @@ import pandas as pd
 import networkx as nx
 import os
 import numpy as np
+
+from cism.data_preparation.common import DatasetValidationError, parse_network_filename
 
 
 def create_weight_matrix_from_motifs(discriminator,
@@ -34,7 +35,11 @@ def create_weight_matrix_from_motifs(discriminator,
                 right_node = target_motif.nodes[edge[1]]['type']
                 pairwise_cell_types_count_matrix.loc[cells_type[int(left_node)], cells_type[int(right_node)]] += motifs_weight.loc[motif_id]
 
-    return pairwise_cell_types_count_matrix/np.matrix(pairwise_cell_types_count_matrix).sum()
+    total_weight = pairwise_cell_types_count_matrix.to_numpy().sum()
+    if total_weight == 0:
+        # No motifs for this class - keep the zero matrix instead of 0/0 NaNs.
+        return pairwise_cell_types_count_matrix
+    return pairwise_cell_types_count_matrix / total_weight
 
 def run_fanmod(
         FANMOD_exe: str,
@@ -47,8 +52,14 @@ def run_fanmod(
         patient_num: str) -> bool:
     try:
         Path(output_dir).mkdir(parents=True, exist_ok=True)
-        print(f"{FANMOD_path}/{FANMOD_exe} -i {raw_data_folder}/{file} -o {output_dir}/{patient_num}.csv -r {iterations} -s {motif_size} --colored_vertcies")
-        process = subprocess.Popen(shlex.split(f"{FANMOD_path}/{FANMOD_exe} -i {raw_data_folder}/{file} -o {output_dir}/{patient_num}.csv -r {iterations} -s {motif_size} --colored_vertcies -d"))
+        # an argument list (not a split command string) keeps paths that contain spaces intact
+        command = [str(Path(FANMOD_path) / FANMOD_exe),
+                   "-i", str(Path(raw_data_folder) / file),
+                   "-o", str(Path(output_dir) / f"{patient_num}.csv"),
+                   "-r", str(iterations), "-s", str(motif_size),
+                   "--colored_vertcies", "-d"]
+        print(f"Running FANMOD+: {command!r}")
+        process = subprocess.Popen(command)
         process.communicate()
         if process.returncode != 0:
             raise Exception("error occurs while trying to run fanmod+")
@@ -59,7 +70,7 @@ def run_fanmod(
         return False
 
 
-def parse_leda(lines: [str]) -> nx.Graph:
+def parse_leda(lines: list[str]) -> nx.Graph:
     """
     The code was originally written in networkx.
     Here I just adjusted the parser to support the format that exported from the FANMOD tool.
@@ -112,12 +123,43 @@ def parse_leda(lines: [str]) -> nx.Graph:
     return graph
 
 
+def infer_p_value_direction(freq: str, mean_freq: str) -> str:
+    try:
+        freq_value = float(freq)
+        mean_value = float(mean_freq)
+    except (TypeError, ValueError):
+        return "neutral"
+    if np.isnan(freq_value) or np.isnan(mean_value) or freq_value == mean_value:
+        return "neutral"
+    if freq_value > mean_value:
+        return "proliferation"
+    return "absence"
+
+
 def parse_csv(filepath: str, patient_num: int, fov: str) -> pd.DataFrame:
     print(f'parse csv: {filepath} patient_num: {patient_num}, FOV: {fov}')
     df = pd.DataFrame()
     f = open(filepath, "r")
     line = f.readline()
     while not line.endswith('motifs were found.\n'):
+        if line == "":
+            f.close()
+            return pd.DataFrame(
+                columns=[
+                    "ID",
+                    "Patient",
+                    "FOV",
+                    "Freq",
+                    "Count",
+                    "Mean_Freq",
+                    "STD",
+                    "z_score",
+                    "p_value",
+                    "p_value_direction",
+                    "hash",
+                    "motif",
+                ]
+            )
         line = f.readline()
 
     total = line.split(' ')[0]
@@ -137,6 +179,7 @@ def parse_csv(filepath: str, patient_num: int, fov: str) -> pd.DataFrame:
     std_list = []
     z_score_list = []
     p_value_list = []
+    p_value_direction_list = []
     hash_list = []
     motif_list = []
     while 1:
@@ -146,7 +189,16 @@ def parse_csv(filepath: str, patient_num: int, fov: str) -> pd.DataFrame:
             break
 
         # line with result
-        sample_id, freq, count, mean_freq, std, z_score, p_value = line.strip().split(',')
+        fields = line.strip().split(',')
+        if len(fields) not in (7, 8):
+            # FANMOD may append trailing summary/progress lines after the last
+            # motif block. Those lines are not motif records.
+            break
+        if len(fields) == 7:
+            sample_id, freq, count, mean_freq, std, z_score, p_value = fields
+            p_value_direction = infer_p_value_direction(freq, mean_freq)
+        else:
+            sample_id, freq, count, mean_freq, std, z_score, p_value, p_value_direction = fields
 
         leda_instance_lines = []
         while not line.startswith('#+leda'):
@@ -167,6 +219,7 @@ def parse_csv(filepath: str, patient_num: int, fov: str) -> pd.DataFrame:
         std_list.append(std)
         z_score_list.append(z_score if z_score != "undefined" else pd.NA)
         p_value_list.append(p_value)
+        p_value_direction_list.append(p_value_direction)
         hash_list.append(nx.weisfeiler_lehman_graph_hash(graph, node_attr='type'))
         motif_list.append(graph)
 
@@ -186,6 +239,7 @@ def parse_csv(filepath: str, patient_num: int, fov: str) -> pd.DataFrame:
         'STD': std_list,
         'z_score': z_score_list,
         'p_value': p_value_list,
+        'p_value_direction': p_value_direction_list,
         'hash': hash_list,
         'motif': motif_list})],
         ignore_index=True)
@@ -199,6 +253,25 @@ def pickle_base64_stringify(obj):
 
 def string_base64_pickle(obj):
     return pickle.loads(base64.b64decode(obj.encode()))
+
+
+def fanmod_output_is_complete(result_file: str, max_header_lines: int = 200) -> bool:
+    """Return True when a FANMOD output file finished enumeration.
+
+    FANMOD writes its run header first and the 'N motifs were found.' line
+    (line ~28) only after enumeration ends, so a run killed mid-way (e.g. a
+    scheduler timeout) leaves a header-only file without that line. Checking
+    for it, rather than for a minimum file size, re-runs partial outputs
+    without re-running small but complete ones.
+    """
+    try:
+        with open(result_file, "r") as f:
+            for _, line in zip(range(max_header_lines), f):
+                if line.endswith("motifs were found.\n"):
+                    return True
+    except OSError:
+        return False
+    return False
 
 
 def analyze_file(
@@ -215,18 +288,18 @@ def analyze_file(
                  enable_parse: bool,
                  p_value: float = 0.05,
                  quantile_threshold: float = 0.9) -> pd.DataFrame:
-    import re
     import pathlib
 
     empty_df = pd.DataFrame()
-    _, file_type = re.split("[.]", file)
+    _, file_type = os.path.splitext(file)
+    file_type = file_type.lstrip(".")
     if file_type != 'txt':
         return empty_df
-    _, patient_num, fov, _ = re.split("[_ .]", file)
+    patient_num, fov = parse_network_filename(file)
 
     pathlib.Path(output_dir + '/' + str(motif_size) + '/').mkdir(exist_ok=True, parents=True)
     result_file = output_dir + '/' + str(motif_size) + '/' + patient_num + '_' + fov + '.csv'
-    if not pathlib.Path(result_file).exists() or force_run_fanmod or pathlib.Path(result_file).stat().st_size < 2048:
+    if force_run_fanmod or not fanmod_output_is_complete(result_file):
         if not run_fanmod(FANMOD_exe=FANMOD_exe,
                           FANMOD_path=FANMOD_path,
                           iterations=iterations,
@@ -261,9 +334,19 @@ def analyze_file(
     we cleanup those result since they are not significant.
     '''
     df = df[~df['Mean_Freq'].isna()]
+    if 'p_value_direction' not in df.columns:
+        # parse caches written before p_value_direction existed; vectorized
+        # equivalent of infer_p_value_direction (also safe on an empty frame)
+        freq_values = pd.to_numeric(df['Freq'], errors='coerce')
+        mean_values = pd.to_numeric(df['Mean_Freq'], errors='coerce')
+        df['p_value_direction'] = np.select(
+            [freq_values > mean_values, freq_values < mean_values],
+            ['proliferation', 'absence'],
+            default='neutral',
+        )
 
     df['ID'] = df.ID.astype('int64')
-    df['Patient'] = df.Patient.astype('int16')
+    df['Patient'] = df.Patient.astype('int64')
     df.Freq = pd.to_numeric(df.Freq, errors='coerce')
     df.p_value = pd.to_numeric(df.p_value, errors='coerce')
     df.z_score = pd.to_numeric(df.z_score, errors='coerce')
